@@ -1,0 +1,107 @@
+{
+  "asset": "btc",
+  "endpoint": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
+  "frequency": "1d",
+  "limitations": [
+    "daily aggregates do not identify transaction bids, costs or miner actions",
+    "difficulty unavailable at the unauthenticated endpoint"
+  ],
+  "metrics": [
+    "BlkCnt",
+    "FeeTotNtv",
+    "IssTotNtv"
+  ],
+  "normalized_sha256": "052ad4d3da46508df801f42b7accd5299f08a0b639d37e5df8b22a7640e4c6f6",
+  "pages": [
+    {
+      "params": {
+        "assets": "btc",
+        "end_time": "2026-10-01",
+        "frequency": "1d",
+        "metrics": "BlkCnt,FeeTotNtv,IssTotNtv",
+        "page_size": 1000,
+        "paging_from": "start",
+        "start_time": "2015-01-01"
+      },
+      "response_sha256": "54b9422c8953f8edcfe22215f65434413968027a12530a109131ef2702e10219",
+      "row_count": 1000
+    },
+    {
+      "params": {
+        "assets": "btc",
+        "end_time": "2026-10-01",
+        "frequency": "1d",
+        "metrics": "BlkCnt,FeeTotNtv,IssTotNtv",
+        "next_page_token": "0.MjAxNy0wOS0yNlQwMDowMDowMFo",
+        "page_size": "1000",
+        "paging_from": "start",
+        "start_time": "2015-01-01"
+      },
+      "response_sha256": "86b63116f02ddd5f0e1c0ea6f7bc2b4cf84e3e8b531f672add40bf34dfb8d203",
+      "row_count": 1000
+    },
+    {
+      "params": {
+        "assets": "btc",
+        "end_time": "2026-10-01",
+        "frequency": "1d",
+        "metrics": "BlkCnt,FeeTotNtv,IssTotNtv",
+        "next_page_token": "0.MjAyMC0wNi0yMlQwMDowMDowMFo",
+        "page_size": "1000",
+        "paging_from": "start",
+        "start_time": "2015-01-01"
+      },
+      "response_sha256": "5c611a0e304d168f5399d27f763d250dec0adf2c2cb631332c0b5773c73f812c",
+      "row_count": 1000
+    },
+    {
+      "params": {
+        "assets": "btc",
+        "end_time": "2026-10-01",
+        "frequency": "1d",
+        "metrics": "BlkCnt,FeeTotNtv,IssTotNtv",
+        "next_page_token": "0.MjAyMy0wMy0xOVQwMDowMDowMFo",
+        "page_size": "1000",
+        "paging_from": "start",
+        "start_time": "2015-01-01"
+      },
+      "response_sha256": "d83fce5912267c8d7dbd760bfd7118fdc07efe8f7db09aba9d9d517fc59b9790",
+      "row_count": 1000
+    },
+    {
+      "params": {
+        "assets": "btc",
+        "end_time": "2026-10-01",
+        "frequency": "1d",
+        "metrics": "BlkCnt,FeeTotNtv,IssTotNtv",
+        "next_page_token": "0.MjAyNS0xMi0xM1QwMDowMDowMFo",
+        "page_size": "1000",
+        "paging_from": "start",
+        "start_time": "2015-01-01"
+      },
+      "response_sha256": "86149134e733f3a8c166531519ef34aa96f5b5a123b6bfc38b9b405eecc3e9c0",
+      "row_count": 292
+    }
+  ],
+  "provider": "Coin Metrics community API",
+  "requested_end": "2026-10-01",
+  "requested_start": "2015-01-01",
+  "retrieved_utc": "2026-10-13T03:27:18.948620+00:00",
+  "schema_version": 1,
+  "summary": {
+    "fee_lag1_autocorrelation": 0.9470433414521852,
+    "fee_p10_btc": 4.219407006000001,
+    "fee_p50_btc": 25.839268435,
+    "fee_p90_btc": 157.11415280000003,
+    "fee_per_block_p50_btc": 0.17735930204839,
+    "fee_sd_btc": 105.49411612559605,
+    "first_date": "2015-01-01",
+    "last_date": "2026-10-01",
+    "mean_daily_blocks": 147.40097856477166,
+    "mean_daily_fee_btc": 63.11586418888475,
+    "row_count": 4292,
+    "total_blocks": 632645.0,
+    "total_fee_btc": 270893.28909869335
+  },
+  "terms_url": "https://coinmetrics.io/community-data-license/"
+}

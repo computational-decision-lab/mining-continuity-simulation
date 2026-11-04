@@ -1,0 +1,17 @@
+{
+  "retrieved_utc": "2026-10-26T15:02:17+00:00",
+  "source_url": "https://mempool.space/api/v1/mining/blocks/fees/3d",
+  "interpretation": "The 3-day endpoint returns exact fees for each included block according to the API documentation; this is a recent validation sample, not a historical replacement for the Coin Metrics daily input.",
+  "blocks": 464,
+  "first_height": 972786,
+  "last_height": 973250,
+  "first_timestamp": 1792768285,
+  "last_timestamp": 1793025556,
+  "fee_sat_mean": 1321276.3383620689,
+  "fee_sat_median": 1040431.0,
+  "fee_sat_p90": 2814999.0,
+  "fee_sat_min": 0.0,
+  "fee_sat_max": 6993675.0,
+  "fee_sat_sd": 1068999.934985663,
+  "file_sha256": "552db66364d5fd693e1aaeb7497663bdb959ccd64741408273abf386ce2f96a1"
+}

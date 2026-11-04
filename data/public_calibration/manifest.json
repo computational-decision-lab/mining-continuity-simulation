@@ -1,0 +1,14 @@
+{
+  "retrieved_utc": "2026-10-26T15:03:18+00:00",
+  "asic_source": "ASIC Miner Value public model pages; specifications are a secondary registry",
+  "electricity_source": "U.S. Energy Information Administration, Electricity Retail Sales API",
+  "eia_url": "https://api.eia.gov/v2/electricity/retail-sales/data/?api_key=DEMO_KEY&frequency=monthly&data[0]=price&facets[sectorid][]=IND&facets[stateid][]=US&start=2024-01&end=2026-08&sort[0][column]=period&sort[0][direction]=asc&offset=0&length=5000",
+  "eia_scope": "U.S. total, industrial sector, monthly average price, 2024-01 through 2026-08",
+  "proxy_formula": "J/TH * cents/kWh * 0.00024 = USD per TH per day",
+  "interpretation": "electricity-only proxy; excludes cooling, labour, hosting, maintenance, financing, curtailment, and contracts",
+  "files": {
+    "asic_specs.csv": "b9e2932296253cdc99a35c6741250d63133ec8c0456e4d1c5b57b84d6efda599",
+    "eia_us_industrial_prices.csv": "6ab2eddafd2b7104234bdb93722c077173c560dbbde76a91953a29a8884258e4",
+    "electricity_cost_proxy.csv": "6218eece2c412b8401fbd652943c79c8cb8456f40cf07ef37d11f87e6e40381f"
+  }
+}

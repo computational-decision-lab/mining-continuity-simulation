@@ -1,0 +1,159 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{arnosti2022}
+Arnosti, N., Weinberg, S.M.: {Bitcoin}: A natural oligopoly. Management Science
+   \textbf{68}(7),  4755--4771 (2022). \doi{10.1287/mnsc.2021.4095}
+
+\bibitem{asicminervalue2026}
+{ASIC Miner Value}: Public {SHA}-256 {ASIC} model specifications and
+  profitability pages. Online public model registry (2026),
+  \url{https://www.asicminervalue.com/}, pages for Bitmain Antminer S19 Pro
+  110Th, Bitmain Antminer S21 200Th, and MicroBT WhatsMiner M60S; accessed 26
+  October 2026
+
+\bibitem{stablefees2023}
+Basu, S., Easley, D., O'Hara, M., Sirer, E.G.: {StableFees}: A predictable fee
+  market for cryptocurrencies. Management Science  \textbf{69}(11),  6508--6524
+  (2023). \doi{10.1287/mnsc.2023.4735}
+
+\bibitem{bonneau2015}
+Bonneau, J., Miller, A., Clark, J., Narayanan, A., Kroll, J.A., Felten, E.W.:
+  {SoK}: Research perspectives and challenges for {Bitcoin} and
+  cryptocurrencies. In: 2015 IEEE Symposium on Security and Privacy. pp.
+  104--121 (2015). \doi{10.1109/SP.2015.14}
+
+\bibitem{budish2025}
+Budish, E.: Trust at scale: The economic limits of cryptocurrencies and
+  {Blockchain}s. The Quarterly Journal of Economics  \textbf{140}(1),  1--62
+  (2025). \doi{10.1093/qje/qjae033}
+
+\bibitem{carlsten2016}
+Carlsten, M., Kalodner, H., Weinberg, S.M., Narayanan, A.: On the instability
+  of {Bitcoin} without the block reward. In: Proceedings of the 2016 {ACM
+  SIGSAC} Conference on Computer and Communications Security. pp. 154--167
+  (2016). \doi{10.1145/2976749.2978408}
+
+\bibitem{coinmetrics2026}
+{Coin Metrics}: Community network data: {Bitcoin} daily asset metrics.
+  Community API, snapshot retrieved 13 October 2026 (2026),
+  \url{https://community-api.coinmetrics.io/v4/timeseries/asset-metrics},
+  blkCnt, FeeTotNtv, IssTotNtv; 1 January 2015--1 October 2026. Data
+  attribution and download instructions accompany the replication material
+
+\bibitem{cong2021}
+Cong, L.W., He, Z., Li, J.: Decentralized mining in centralized pools. The
+  Review of Financial Studies  \textbf{34}(3),  1191--1235 (2021).
+  \doi{10.1093/rfs/hhaa040}
+
+\bibitem{dixit1989}
+Dixit, A.: Entry and exit decisions under uncertainty. Journal of Political
+  Economy  \textbf{97}(3),  620--638 (1989). \doi{10.1086/261619}
+
+\bibitem{easley2019}
+Easley, D., O'Hara, M., Basu, S.: From mining to markets: The evolution of
+  {Bitcoin} transaction fees. Journal of Financial Economics  \textbf{134}(1),
+  91--109 (2019). \doi{10.1016/j.jfineco.2019.03.004}
+
+\bibitem{efron1979}
+Efron, B.: Bootstrap methods: Another look at the jackknife. The Annals of
+  Statistics  \textbf{7}(1),  1--26 (1979). \doi{10.1214/aos/1176344552}
+
+\bibitem{eyal2014}
+Eyal, I., Sirer, E.G.: Majority is not enough: {Bitcoin} mining is vulnerable.
+  In: Financial Cryptography and Data Security. pp. 436--454 (2014).
+  \doi{10.1007/978-3-662-45472-5_28}
+
+\bibitem{fagiolo2007}
+Fagiolo, G., Moneta, A., Windrum, P.: A critical guide to empirical validation
+  of agent-based models in economics: Methodologies, procedures, and open
+  problems. Computational Economics  \textbf{30}(3),  195--226 (2007).
+  \doi{10.1007/s10614-007-9104-4}
+
+\bibitem{backbone2024}
+Garay, J., Kiayias, A., Leonardos, N.: The {Bitcoin} backbone protocol:
+  Analysis and applications. Journal of the ACM  \textbf{71}(4),  1--49 (2024).
+  \doi{10.1145/3653445}
+
+\bibitem{garratt2023}
+Garratt, R.J., van Oordt, M.R.C.: Why fixed costs matter for
+  proof-of-work--based cryptocurrencies. Management Science  \textbf{69}(11),
+  6482--6507 (2023). \doi{10.1287/mnsc.2023.4901}
+
+\bibitem{gervais2016}
+Gervais, A., Karame, G.O., W\"ust, K., Glykantzis, V., Ritzdorf, H., Capkun,
+  S.: On the security and performance of proof of work blockchains. In:
+  Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications
+  Security. pp. 3--16 (2016). \doi{10.1145/2976749.2978341}
+
+\bibitem{glasserman1992}
+Glasserman, P., Yao, D.D.: Some guidelines and guarantees for common random
+  numbers. Management Science  \textbf{38}(6),  884--908 (1992).
+  \doi{10.1287/mnsc.38.6.884}
+
+\bibitem{huberman2021}
+Huberman, G., Leshno, J.D., Moallemi, C.: Monopoly without a monopolist: An
+  economic analysis of the {Bitcoin} payment system. The Review of Economic
+  Studies  \textbf{88}(6),  3011--3040 (2021). \doi{10.1093/restud/rdab014}
+
+\bibitem{kamada2025}
+Kamada, Y., Noda, S.: Dynamic user competition and miner behavior in the
+  {Bitcoin} market. arXiv preprint (2025). \doi{10.48550/arXiv.2502.15505},
+  \url{https://arxiv.org/abs/2502.15505}, version 1, 21 February 2025
+
+\bibitem{kim2026}
+Kim, K.K., Seo, D.: Mind the gap in the mining game. Quantitative Finance
+  \textbf{26}(2),  213--233 (2026). \doi{10.1080/14697688.2025.2583378},
+  published online 19 November 2025
+
+\bibitem{makarov2021}
+Makarov, I., Schoar, A.: Blockchain analysis of the {Bitcoin} market. Working
+  Paper 29396, National Bureau of Economic Research (2021).
+  \doi{10.3386/w29396}
+
+\bibitem{noda2026}
+Noda, S., Okumura, K., Hashimoto, Y.: An economic analysis of difficulty
+  adjustment algorithms in proof-of-work blockchain systems. International
+  Economic Review  \textbf{67}(1),  259--285 (2026). \doi{10.1111/iere.70028},
+  published online 27 September 2025
+
+\bibitem{prat2021}
+Prat, J., Walter, B.: An equilibrium model of the market for {Bitcoin} mining.
+  Journal of Political Economy  \textbf{129}(8),  2415--2452 (2021).
+  \doi{10.1086/714445}
+
+\bibitem{rothschild1970}
+Rothschild, M., Stiglitz, J.E.: Increasing risk: {I}. a definition. Journal of
+  Economic Theory  \textbf{2}(3),  225--243 (1970).
+  \doi{10.1016/0022-0531(70)90038-4}
+
+\bibitem{sapirshtein2017}
+Sapirshtein, A., Sompolinsky, Y., Zohar, A.: Optimal selfish mining strategies
+  in {Bitcoin}. In: Financial Cryptography and Data Security. pp. 515--532
+  (2017). \doi{10.1007/978-3-662-54970-4_30}
+
+\bibitem{sarenche2025}
+Sarenche, R., Aghabagherloo, A., Nikova, S., Preneel, B.: {Bitcoin} under
+  volatile block rewards: How mempool statistics can influence {Bitcoin}
+  mining. In: Proceedings of the 2025 {ACM SIGSAC} Conference on Computer and
+  Communications Security. pp. 903--917 (2025). \doi{10.1145/3719027.3744875}
+
+\bibitem{schulman2017}
+Schulman, J., Wolski, F., Dhariwal, P., Radford, A., Klimov, O.: Proximal
+  policy optimization algorithms. arXiv preprint (2017).
+  \doi{10.48550/arXiv.1707.06347}, \url{https://arxiv.org/abs/1707.06347},
+  original 2017 methodological preprint
+
+\bibitem{shorrocks2013}
+Shorrocks, A.F.: Decomposition procedures for distributional analysis: A
+  unified framework based on the {Shapley} value. The Journal of Economic
+  Inequality  \textbf{11}(1),  99--126 (2013). \doi{10.1007/s10888-011-9214-z}
+
+\bibitem{tsabary2018}
+Tsabary, I., Eyal, I.: The gap game. In: Proceedings of the 2018 {ACM SIGSAC}
+  Conference on Computer and Communications Security. pp. 713--728 (2018).
+  \doi{10.1145/3243734.3243737}
+
+\end{thebibliography}

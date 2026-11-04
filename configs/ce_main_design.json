@@ -1,0 +1,101 @@
+{
+  "design_status": "specified_not_calibrated_not_runnable",
+  "target_journal": "Computational Economics",
+  "fallback_journal": "Journal of Economic Interaction and Coordination",
+  "publication_route": "subscription",
+  "title": "Strategic Mining Participation under Declining Block Subsidies: Cost Heterogeneity, Fee Accumulation, and Adaptive Learning",
+  "world": {
+    "miner_groups": 5,
+    "decision_interval_seconds": 60,
+    "participation_interval_seconds": 86400,
+    "target_block_interval_seconds": 600,
+    "retarget_blocks": 2016,
+    "warmup_days_provisional": 28,
+    "evaluation_days_provisional": 140,
+    "difficulty_variable": "D; normalized ease e=1/D only as documented implementation detail",
+    "user_bidding": "externally specified, calibrated process",
+    "queue_and_realized_fees": "endogenous",
+    "entry": "finite candidate firms; no endogenous investment"
+  },
+  "core_grid": {
+    "subsidy_s": [
+      1.0,
+      0.75,
+      0.5,
+      0.25,
+      0.125,
+      0.0
+    ],
+    "cost_designs": [
+      "homogeneous",
+      "empirically_constrained",
+      "dispersion_stress"
+    ],
+    "hold_hashrate_weighted_mean_unit_cost_fixed": true,
+    "worlds": [
+      {
+        "id": "A",
+        "allow_timing": false,
+        "allow_exit": false
+      },
+      {
+        "id": "B",
+        "allow_timing": true,
+        "allow_exit": false
+      },
+      {
+        "id": "C",
+        "allow_timing": false,
+        "allow_exit": true
+      },
+      {
+        "id": "D",
+        "allow_timing": true,
+        "allow_exit": true
+      }
+    ],
+    "economic_configurations": 18,
+    "configuration_world_combinations": 72,
+    "initial_independent_shock_paths": 30,
+    "representative_learning_configurations_initial_max": 6,
+    "initial_independent_training_seeds": 10
+  },
+  "learning": {
+    "main_solver": "PPO with individual miner rewards",
+    "opponents": "frozen policy snapshots and policy populations",
+    "deviation_search": [
+      "threshold_family",
+      "cross_seed_snapshots",
+      "independently_trained_response"
+    ],
+    "selection_and_final_evaluation_separate": true,
+    "equilibrium_certificate": false
+  },
+  "data_splits": {
+    "chronological_calibration": 0.6,
+    "validation": 0.2,
+    "locked_test": 0.2
+  },
+  "optional_deferred": [
+    "tool_using_LLM_slow_decisions",
+    "full_PSRO",
+    "JAX_rewrite",
+    "robust_MARL",
+    "learned_world_model"
+  ],
+  "status": "implemented_as_fee_data_constrained_counterfactual",
+  "implementation": "powstudy",
+  "final_baseline": "results/ce_final_20261013/design.json",
+  "learning_settings": "results/learning_20261013/settings.json",
+  "scope_update": "Fee aggregates constrained; costs/workload not empirically identified; independent reconstruction",
+  "historical_input_gaps": [
+    "Original simulator, raw outputs, editable manuscript and training logs",
+    "Data snapshot, exact date coverage, fields and licences",
+    "Reference capacity and physical hashrate mapping; currency conversion",
+    "Empirical average cost, dispersion, fixed and transition costs",
+    "Transaction size, arrival, bid, expiration and censoring specification",
+    "Difficulty timestamp implementation and initial epoch state",
+    "PPO hyperparameters, checkpoints, search budget and independent seed lists",
+    "Measured compute budget and evaluation horizon adequacy"
+  ]
+}

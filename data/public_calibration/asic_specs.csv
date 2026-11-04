@@ -1,0 +1,4 @@
+model,manufacturer,hashrate_th_s,power_w,efficiency_j_th,source_url
+Bitmain Antminer S19 Pro (110Th),Bitmain,110.0,3250.0,29.545,https://www.asicminervalue.com/miners/bitmain/antminer-s19-pro-110th
+Bitmain Antminer S21 (200Th),Bitmain,200.0,3500.0,17.5,https://www.asicminervalue.com/miners/bitmain/antminer-s21-200th
+MicroBT WhatsMiner M60S (186Th),MicroBT,186.0,3441.0,18.5,https://www.asicminervalue.com/miners/microbt/whatsminer-m60s

@@ -1,0 +1,21 @@
+{
+  "evidence_status": "synthetic_reference_pilot_not_empirical",
+  "world": {
+    "dt": 0.25,
+    "horizon": 160.0,
+    "retarget_blocks": 20,
+    "participation_interval": 10.0
+  },
+  "mean_unit_cost": 0.85,
+  "cost_spreads": [2.0],
+  "subsidy_levels": [1.0, 0.5, 0.0],
+  "train_seeds": [11001, 11002, 11003, 11004, 11005, 11006, 11007, 11008, 11009, 11010],
+  "evaluation_seeds": [21001, 21002, 21003, 21004, 21005, 21006, 21007, 21008, 21009, 21010],
+  "training_episodes": 3,
+  "evaluation_paths_per_training_seed": 3,
+  "discount_rate": 0.02,
+  "bootstrap_replicates": 2000,
+  "path_plateau": 40.0,
+  "path_seeds": [31001, 31002, 31003],
+  "path_levels": [1.0, 0.75, 0.5, 0.25, 0.125, 0.0, 0.125, 0.25, 0.5, 0.75, 1.0]
+}

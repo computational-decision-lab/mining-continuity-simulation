@@ -1,0 +1,267 @@
+% Anonymous CAAW 2027 workshop draft.  This file is independent of main.tex.
+\documentclass[a4paper,runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,microtype}
+\usepackage{url}
+\urlstyle{same}
+\raggedbottom
+
+\input{generated/numbers}
+\input{generated/cost_robustness_numbers}
+\input{generated/mechanism_factorial_numbers}
+\input{generated/participation_numbers}
+\input{generated/caaw_empirical}
+\input{generated/caaw_extension_numbers}
+\input{generated/release_stamp}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\input{publication_tables}
+
+\begin{document}
+\title{More Active Capacity, More Concentrated Supply: Cost Dispersion and Mining Continuity under Declining Block Rewards}
+\titlerunning{More Active Capacity, More Concentrated Supply}
+\author{Anonymous submission}
+\institute{Anonymous for review}
+
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+
+\begin{abstract}
+More active mining capacity need not mean a broader mining supply. We isolate this distinction in a five-group counterfactual simulation that fixes installed capacity and its weighted mean cost while varying cost dispersion. At half subsidy, raising the highest-to-lowest cost ratio from one to three increases mean active capacity from \MechanismFullHomogeneousH{} to \MechanismFullWideH{} (paired difference \MechanismFullCapacityGain, 95\% interval [\MechanismFullCapacityGainLower, \MechanismFullCapacityGainUpper] over 80 paired paths), while conditional active-hashrate HHI rises from \MechanismFullHomogeneousHHI{} to \MechanismFullWideHHI{}. The gain operates through continuity: a low-cost tail keeps operating during fee-poor intervals that idle higher-cost groups, lifting the share of time with positive activity from \MechanismFullHomogeneousP{} to \MechanismFullWideP{}. A static benchmark makes the sign depend on the revenue-opportunity distribution's curvature; four feedback worlds yield the largest contrast when fee-queue service and difficulty retargeting operate jointly. Later low-fee paths preserve the capacity ordering but leave activity sparse. The threefold spread is a stress scenario, with imposed fee inputs, a local readiness rule, and fixed equipment. The contribution is a joint account of capacity, continuity, and active concentration within this model, rather than an estimate of industry costs or Bitcoin security.
+\keywords{cryptoasset analytics \and proof-of-work \and mining participation \and transaction fees \and concentration \and auditable simulation}
+\end{abstract}
+
+\section{Introduction}
+More active mining capacity need not mean a broader mining supply. A low-cost tail can keep equipment running through revenue-poor periods while other operators remain idle. Average capacity then rises even as the operating mix narrows. As block subsidies decline, this possibility makes continuity and concentration central to interpreting active supply: average hashrate alone cannot reveal whether capacity is intermittently broad or persistently concentrated.
+
+Reward-instability studies examine strategic deviations under variable fees \cite{carlsten2016,sarenche2025}; mining-gap models analyze delayed participation as rewards and operating costs change \cite{tsabary2018,kim2026}. Equilibrium models explain how costs, investment, and competition shape installed mining capacity \cite{prat2021,arnosti2022}; fixed-cost analysis shows why the composition of mining costs matters for supply responses \cite{garratt2023}. These perspectives motivate a distinct operating-margin question: before investment or ownership adjusts, how does redistributing costs across the same installed equipment change the frequency and composition of active supply? Fixing both capacity and its weighted mean cost isolates that question from changes in the industry's aggregate cost level.
+
+The concentration measure matters to this comparison. Pool organization and delegation concern how miners coordinate \cite{cong2021}; empirical work maps observed miner concentration and regional composition \cite{makarov2021}. Here, concentration describes the share of active capacity supplied by each fixed equipment group, conditional on some equipment operating. Ownership need not change for this active mix to become more concentrated. Similarly, fee-market models and mechanism designs study congestion, bidding incentives, and price predictability \cite{easley2019,huberman2021,stablefees2023}. Kamada and Noda \cite{kamada2025} jointly model dynamic user bids and miner operation. Our imposed fee marks and local participation rule instead permit a controlled cost-distribution intervention. Difficulty-adjustment incentives \cite{noda2026} and the economic limits of blockchain security \cite{budish2025} provide context, without turning this intervention into an equilibrium or security estimate.
+
+We isolate the continuity and composition margins by decomposing expected active capacity: $\E[H]=\Prob(H>0)\,\E[H\mid H>0]$. Active-supply concentration is measured by the Herfindahl--Hirschman Index computed only over intervals with positive activity; all-idle states are excluded rather than coded as zero. Our question is how the cost distribution alters mean active capacity, service continuity, and conditional concentration in the short run, before ownership or investment adjusts.
+
+The study contributes a joint account of continuity and active-supply concentration. A standard convex-order benchmark supplies the sign condition: a mean-preserving spread raises expected active capacity when the revenue-opportunity survival function is convex over the relevant cost interval and lowers it when concave \cite{rothschild1970}. The dynamic experiment then measures whether, and through which margin, the effect survives feedback. At half subsidy, a threefold cost spread raises mean active capacity from \MechanismFullHomogeneousH{} to \MechanismFullWideH{} mainly by reducing all-idle periods; conditional capacity falls from \MechanismFullHomogeneousC{} to \MechanismFullWideC{} and conditional active HHI rises from \MechanismFullHomogeneousHHI{} to \MechanismFullWideHHI{}. Queue service and retargeting jointly yield the largest tested contrast, while the effect remains positive with both feedbacks disabled. Section~\ref{sec:benchmark} establishes the benchmark; the model, paired design, and results then trace the continuity mechanism and its limits.
+
+All claims are conditional on five stylized operator groups, a local participation heuristic that compares near-horizon avoided costs without solving a forward-looking entry problem, fixed installed equipment, and externally imposed fee marks resampled from a frozen Bitcoin daily-fee snapshot. The model isolates short-run operating participation conditional on installed capacity. It does not solve long-run investment, entry, exit, or strategic equilibrium, including the continuation values central to entry--exit models \cite{dixit1989}.
+
+
+\section{A static benchmark}
+\label{sec:benchmark}
+Before dynamic feedback, let $h_i\geq0$ be installed capacities with $\sum_i h_i=1$, let $c_i$ be variable unit costs, and let $R$ be per-unit revenue opportunity. An operator runs when $R\geq c_i$. With $G(c)=\Prob(R\geq c)$, expected normalized active capacity is
+\begin{equation}
+ m=\sum_i h_iG(c_i)=\E_{C_h}[G(C_h)],
+ \label{eq:static}
+\end{equation}
+where $C_h$ is the capacity-weighted cost distribution.
+
+\textbf{Proposition 1 (convex-order benchmark, standard; see \cite{rothschild1970}).} If two capacity-weighted cost distributions have the same mean and the second is a mean-preserving spread of the first, then the spread distribution yields weakly larger $m$ whenever $G$ is convex on the relevant cost interval and weakly smaller $m$ whenever $G$ is concave there.
+
+\emph{Proof.} A mean-preserving spread admits a martingale coupling of $C$ and $C'$ with $C=\E[C'\mid C]$. Jensen's inequality gives $G(C)\leq\E[G(C')\mid C]$ when $G$ is convex. Taking expectations yields $\E[G(C)]\leq\E[G(C')]$. The inequality reverses for concave $G$. \hfill$\square$
+
+This is a standard convex-order comparison. It does not contain a queue, switching cost, difficulty, or strategic interaction; it says why a cost-spread result is not mechanically impossible and supplies a falsifiable sign condition. In the dynamic model, $R$ is path-dependent and $G$ need not have uniform curvature. Capacity sorting also matters: changing which $h_i$ receives a low cost changes both the weighted distribution and the concentration of the active subset. A higher $m$ need not imply lower active HHI. The curvature condition is substantive. On $[0,1]$, the survival function $G(c)=1-c^2$ is concave, so a mean-preserving spread lowers $m$; $G(c)=(1-c)^2$ is convex, so the same spread raises $m$. For example, degenerate cost at $1/2$ yields $m=1/4$ under the convex function, while an equal split between zero and one yields $m=1/2$; inequalities reverse under the concave function. The full simulator must establish its own sign.
+
+\section{Auditable event-driven analytics}
+\subsection{Operators, information, and accounting}
+The population contains five stylized operating groups with installed capacities $h=(.30,.25,.20,.15,.10)$. Each group has variable cost $\kappa_i$, equipment holding cost $b_i$, readiness carrying cost $f_i$, running overhead $r_i$, and explicit operation and reactivation charges. Readiness is $z_i\in\{0,1\}$ and operation is $o_i\in\{0,1\}$ with $o_i\leq z_i$. Groups choose $o_i$ every minute and can revise $z_i$ at a daily review. These are equipment owners, not observed mining pools; pool contracts, migration, and free entry lie outside the design.
+
+The event process defines rows for subsidy, ease, active capacity, queue changes, blocks, costs, and state transitions. Fee marks are resampled from the Bitcoin daily-fee snapshot; workload intensity and queue expiry are configured scenario inputs. Queue service makes collected fees endogenous. A new replay retains minute states, block and queue-service events, difficulty changes, and operator costs for all 640 headline runs and 320 targeted controls. Ease $e_t$, the reciprocal of normalized difficulty, determines block intensity $\lambda_t=H_te_t$; slower epochs increase ease subject to caps. This is a protocol-inspired state, not a complete Bitcoin Core consensus replay.
+
+Let $y_{i,t}=(z_{i,t},o_{i,t})$ denote readiness and operation. Expected operating cash flow over an interval $\Delta t$, measured in ten-minute target-interval units, is
+\begin{equation}
+ \Pi_{i,t}=e_t h_i(S_t+F_t)o_{i,t}\Delta t
+ -\bigl(\kappa_i h_i o_{i,t}+b_i+f_i z_{i,t}+r_i o_{i,t}\bigr)\Delta t-C_i(\Delta y_{i,t}),
+ \label{eq:profit}
+\end{equation}
+where $e_t$ is ease, $S_t$ the subsidy, $F_t$ the block fee, and $C_i$ the transition charge. With $y=(z,o)$, $C_i$ adds operation-on/off and readiness entry/exit charges for each state change; simultaneous changes incur both applicable charges once. The equipment-holding term $b_i$ applies while equipment is retained, including withdrawal, whereas $f_i$ applies while ready. Flow units are ten-minute intervals; realized receipts are assigned from stored accounting traces. All-idle intervals remain in calendar averages, while HHI excludes them from conditional estimates.
+
+The headline threshold policy chooses a feasible state $y=(z,o)$ to maximize
+\begin{equation}
+ Q_i(y\mid y^-)=\tau\bigl[e_t h_i(S_t+\widehat F_t)o-\kappa_i h_i o-b_i-f_i z-r_i o\bigr]-C_i(y^-,y),
+ \label{eq:local-rule}
+\end{equation}
+holding the observed fee opportunity $\widehat F_t$ fixed over the score horizon. Between daily reviews, readiness is fixed and $\tau=6$ target intervals (one hour); at a daily review, readiness may change and every feasible state is scored with $\tau=144$ (24 hours). Operating decisions occur every minute; these horizons are score windows, not decision frequencies. Ties within $10^{-12}$ retain the current feasible state. There is no continuation value or charge for hypothetical future return; return costs enter when re-entry occurs. Online Resource~1 derives waiting and withdrawal thresholds.
+
+For the calibration split, the mean potential fee mark is $0.605675$ per target interval in the simulator currency, so the capacity-weighted mean variable cost is $\bar\kappa=0.8(3.125+0.605675)=2.984540$ per target interval. Table~\ref{tab:cost-vector} reports exact capacity and variable-cost vectors for the headline comparison. Spread treatments are mean-preserving in the capacity-weighted sense: both vectors have weighted mean $2.984540$, and the second has maximum-to-minimum ratio three. Reverse and random controls permute geometric cost ranks, then rescale each assignment to the same capacity-weighted mean. Non-transition costs are $b_i=0.01\bar\kappa h_i$, $f_i=0.005\bar\kappa h_i$, and $r_i=0.01\bar\kappa h_i$. In the primary specification, operation-on/off charges are $0.20\kappa_i h_i$ and $0.05\kappa_i h_i$, and entry/exit charges are $12\kappa_i h_i$ and $1.2\kappa_i h_i$; a sensitivity replay holds transition charges at the homogeneous mean-cost level.
+
+\begin{table}[t]
+\caption{Capacity and variable costs in the half-subsidy headline comparison.}
+\label{tab:cost-vector}
+\pubtable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l S[table-format=1.2] *{3}{S[table-format=1.6]}@{}}
+\toprule
+\thead{Group\\$i$} & {\thead{Capacity\\$h_i$}} & {\thead{$\kappa_i$\\Ratio 1}} & {\thead{$\kappa_i$\\Ratio 3}} & {\thead{$h_i\kappa_i$\\Ratio 3}}\\
+\midrule
+1 & 0.30 & 2.984540 & 1.845322 & 0.553597\\
+2 & 0.25 & 2.984540 & 2.428580 & 0.607145\\
+3 & 0.20 & 2.984540 & 3.196192 & 0.639238\\
+4 & 0.15 & 2.984540 & 4.206425 & 0.630964\\
+5 & 0.10 & 2.984540 & 5.535966 & 0.553597\\
+\midrule
+Aggregate & 1.00 & 2.984540 & 2.984540 & 2.984540\\
+\bottomrule
+\end{tabular*}
+\tablenote{Costs are in normalized currency per ten-minute target interval. In the aggregate row, $h_i$ and $h_i\kappa_i$ are summed; the two $\kappa_i$ columns report capacity-weighted means.}
+\end{table}
+
+\begin{table}
+\caption{Interpretation of the cost-dispersion scenarios.}
+\label{tab:cost-scenarios}
+\pubtable
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Max/min ratio & Interpretation at a fixed capacity-weighted mean\\\midrule
+1.0 & Homogeneous comparison; no cost dispersion.\\
+1.5 & Sensitivity near the 1.00--1.69 electricity-efficiency range of three public ASIC specifications~\cite{asicminervalue2026}.\\
+3.0 & Stress scenario; not an estimated industry cost range.\\\bottomrule
+\end{tabularx}
+\tablenote{The hardware comparison uses a common electricity tariff and excludes hosting, cooling, labour, financing, and mine-specific contracts. It does not calibrate total operating costs.}
+\end{table}
+
+\subsection{Metrics and feedback worlds}
+Let $H_t=\sum_i h_io_{i,t}$. We report
+\begin{equation}
+ \bar H=\E[H_t],\qquad p_+=\Prob(H_t>0),\qquad C_+=\E[H_t\mid H_t>0],
+ \label{eq:decomp}
+\end{equation}
+so that $\bar H=p_+C_+$. Conditional active HHI is $\sum_i (h_io_{i,t}/H_t)^2$ only for $H_t>0$. We additionally record all-idle time and longest no-block spell. These definitions prevent coding an all-idle HHI as zero, which would confound missing composition with concentration.
+
+The main treatment holds $\sum_i h_i\kappa_i$ fixed and varies the highest-to-lowest cost ratio. Eighty common random paths per cell drive four feedback worlds: (A) external fee marks with fixed difficulty, (B) external fees with retargeting, (C) queue fees with fixed difficulty, and (D) queue fees with retargeting. Spread contrasts are paired on the same arrivals and integrated hazard draws. A four-cell participation design separately enables waiting and readiness withdrawal. Proximal Policy Optimization (PPO), a reinforcement-learning method~\cite{schulman2017}, supplies auxiliary policy diagnostics in the supplement; it does not define the headline mechanism.
+
+\begin{figure}
+\centering
+\includegraphics[width=.94\textwidth]{fig0_framework.pdf}
+\caption{Conceptual cryptoasset analytics pipeline. The event-ledger boundary links actions, fees, blocks, difficulty, and accounting; headline runs report daily traces and aggregate ledgers.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Data boundary and experimental design}
+The public input is a frozen Coin Metrics daily Bitcoin snapshot~\cite{coinmetrics2026} with 4,292 observations from 1 January 2015 to 1 October 2026. Daily total fees are divided by 144 to create a target-service fee mark. Chronological calibration, validation, and locked-test splits have mean marks 0.6057, 0.3204, and 0.0544 in the normalized simulation currency. Inputs constrain fee scale and persistence only; they do not identify user bids, workload rates, operator costs, or switching decisions. Paths use bounded resampling of consecutive blocks, preserving short-run persistence while avoiding claims about an unobserved tail. Each headline path has a 28-day warm-up followed by a 140-day evaluation window (3,360 hours); only the evaluation window enters reported aggregates. A separate public hardware/electricity proxy in the supplement anchors the relative scale of electricity-only operating costs but does not estimate the simulator's normalized cost vector.
+
+The split is chronological rather than random. The calibration segment selects threshold breakpoints and fee-process settings; validation paths select among those rules; the later test segment is read only after the policy and headline contrast are frozen. Each counterfactual cell reuses the same fee arrivals and hazard draws across cost treatments. Common random numbers couple the treatment paths~\cite{glasserman1992}; they do not guarantee variance reduction for every response or make scenario inputs representative of future demand. Figure~\ref{fig:fee-data} displays the three fee regimes and rescaled marks.
+
+As a descriptive check on the reward environment, Table~\ref{tab:fee-share} reports daily fees as a percentage of fees plus issuance in four calendar windows. The mean share falls from \CAAWEarlyMean\% in 2015--2018 to \CAAWRecentMean\% in 2024--October 2026, while medians are lower in every window. These BTC-denominated accounting ratios reflect realized fees and issuance, not a causal subsidy experiment or a forecast of fee-only revenue. They motivate fee-scale scenarios without identifying miner costs or actions.
+
+\begin{table}
+\caption{Daily transaction-fee share across historical windows.}
+\label{tab:fee-share}
+\pubtable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l S[table-format=4.0] S[table-format=2.2] S[table-format=2.2]@{}}
+\toprule
+Window & {Days} & {Mean (\%)} & {Median (\%)}\\
+\midrule
+2015--2018 & \CAAWEarlyN & \CAAWEarlyMean & \CAAWEarlyMedian\\
+2019--2021 & \CAAWMiddleN & \CAAWMiddleMean & \CAAWMiddleMedian\\
+2022--2023 & \CAAWPostN & \CAAWPostMean & \CAAWPostMedian\\
+2024--Oct. 2026 & \CAAWRecentN & \CAAWRecentMean & \CAAWRecentMedian\\
+\bottomrule
+\end{tabular*}
+\tablenote{Fee share is fees divided by fees plus issuance; each observation is one day.}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=.94\textwidth]{fig1_data.pdf}
+\caption{Chronological fee input and split. The public daily series fixes scale and persistence of potential fee inflow; it does not identify individual bids, miner costs, or operating choices.}
+\label{fig:fee-data}
+\end{figure}
+
+The core counterfactual uses six subsidy levels and three cost spreads. The headline comparison is half subsidy, homogeneous cost versus a threefold cost ratio with the same capacity-weighted mean. Additional controls reverse or randomize cost ranks and equalize capacities. The focused four-world factorial was extended from 30 to 80 paths per cell; the first 30 reproduce archived summaries exactly. Reverse-rank, equal-capacity, and 1.5-ratio controls now also use 80 paths; random ranks and the broader sensitivity sweep retain 30. The principal repeated unit is an independent demand/hazard path, not an individual minute or operator. Bootstrap intervals are percentile intervals over paths~\cite{efron1979}. This design supports within-simulator mechanism comparisons; it does not estimate parameters of the real mining industry.
+
+\section{Results}
+\subsection{Capacity, continuity, and active concentration}
+In the 80-path headline factorial at half subsidy, homogeneous costs give $\bar H=\MechanismFullHomogeneousH$ and conditional active HHI $\MechanismFullHomogeneousHHI$. The threefold spread gives $\bar H=\MechanismFullWideH$ and HHI $\MechanismFullWideHHI$. The 80-path reverse-rank and equal-capacity controls retain positive capacity contrasts of $\ExtReverseHContrast$ (95\% interval $\ExtReverseHCI$) and $\ExtEqualHContrast$ ($\ExtEqualHCI$), respectively, relative to their homogeneous-cost baselines. The 1.5-ratio sensitivity raises capacity by $\ExtModerateHContrast$ ($\ExtModerateHCI$); the mechanism is smaller but not confined to the threefold stress. Random-rank controls retain their original 30-path scope.
+
+\begin{table}
+\caption{Continuity and concentration under cost--capacity controls.}
+\label{tab:extended-continuity}
+\pubtable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.1]@{}}\toprule
+Assignment, ratio & {$\bar H$} & {$p_+$} & {HHI} & {Longest gap (d)}\\\midrule
+\tablerows{generated/caaw_extension_rows.tex}
+\end{tabular*}
+\tablenote{Half subsidy, queue plus retargeting, 80 paths per row. Longest gap is the mean of pathwise longest no-block intervals within the 140-day evaluation window, including boundary spells. HHI excludes all-idle paths: eligible counts are 76, 78, 80, 80, 76, and 80 in row order. These are scenario durations, not observed Bitcoin outages.}
+\end{table}
+
+Activity frequency and extreme interruptions are distinct. The original threefold spread reduces the mean longest no-block interval from \ExtBaseGap{} to \ExtWideGap{} days, with paired difference $\ExtWideGapContrast$ and interval $\ExtWideGapCI$. Reversed ranks yield less average capacity than the original threefold assignment but virtually continuous activity and a \ExtReverseGap{}-day mean longest interval. Thus the magnitude of the capacity gain alone does not rank interruption risk; sorting matters for both margins.
+
+The decomposition in Eq.~\ref{eq:decomp} identifies the mechanism more sharply. The homogeneous treatment has
+\[
+ (\bar H,p_+,C_+)=(\MechanismFullHomogeneousH,\MechanismFullHomogeneousP,\MechanismFullHomogeneousC),
+\]
+whereas the threefold spread has
+\[
+ (\bar H,p_+,C_+)=(\MechanismFullWideH,\MechanismFullWideP,\MechanismFullWideC).
+\]
+The pooled contrasts are $\Delta p_+=\MechanismFullPositiveGain$ and $\Delta C_+=\MechanismFullConditionalGain$, where $\Delta C_+$ is the difference between the two pooled conditional means. Averaging marginal contributions over both orders of changing $p_+$ and $C_+$ gives the symmetric two-factor Shapley decomposition~\cite{shorrocks2013}:
+\begin{equation}
+\Delta \bar H = \underbrace{\frac{C_0+C_1}{2}\Delta p_+}_{\Delta H_{p}=\MechanismFullExtensiveContribution} +
+\underbrace{\frac{p_0+p_1}{2}\Delta C_+}_{\Delta H_{C}=\MechanismFullIntensiveContribution}.
+\label{eq:shapley}
+\end{equation}
+For the headline cell, the two terms are $\MechanismFullExtensiveContribution$ and $\MechanismFullIntensiveContribution$, which sum to $\MechanismFullCapacityGain$ up to rounding. This is an algebraic decomposition of pooled summaries—not a causal decomposition and not the mean of path-level conditional-capacity differences. The conditional-capacity term includes selection and composition because the active set changes. The headline capacity gain therefore operates primarily through the extensive margin: more periods have a cheap group operating, not more capacity operates conditional on an active period. The conditional-HHI paired contrast is $\MechanismFullHHIGain$ over 76 paths active in both treatments. Cell means use 76 and 80 eligible paths respectively, so their difference is not that paired estimand.
+
+\begin{figure}
+\centering
+\includegraphics[width=.96\textwidth]{fig2_core.pdf}
+\caption{Broader subsidy sweep: 30 paths per cell in the combined fee-queue/retargeting world. At half subsidy, threefold-spread means are $\bar H=\WideHalfH$ and HHI $\WideHalfHHI$; the expanded 80-path headline estimates are $\MechanismFullWideH$ and $\MechanismFullWideHHI$, respectively. Shading denotes path-bootstrap intervals.}
+\label{fig:core}
+\end{figure}
+
+\subsection{Feedback ablation}
+Table~\ref{tab:ablation} reports spread-three minus homogeneous paired capacity contrasts. The contrast is positive even with external fees and fixed difficulty ($\MechanismExternalFixedCapacityGain$), increases to $\MechanismQueueFixedCapacityGain$ with queue fees only, and to $\MechanismExternalRetargetCapacityGain$ with retargeting only. The full queue-plus-retargeting world gives the largest contrast, $\MechanismFullCapacityGain$ with 95\% interval $[\MechanismFullCapacityGainLower,\MechanismFullCapacityGainUpper]$. The result separates two claims: mean-preserving dispersion has a static participation channel, while endogenous queue service and difficulty feedback amplify the channel in this calibration. It does not establish that either feedback is necessary in every reward distribution.
+
+\begin{table}
+\caption{Cost-dispersion contrasts across the four feedback worlds.}
+\label{tab:ablation}
+\pubtable
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+Fee input & Difficulty & {$\Delta\bar H$} & {$\Delta p_+$}\\
+\midrule
+External & Fixed & \MechanismExternalFixedCapacityGain & \MechanismExternalFixedPositiveGain\\
+External & Retargeting & \MechanismExternalRetargetCapacityGain & \MechanismExternalRetargetPositiveGain\\
+Queue & Fixed & \MechanismQueueFixedCapacityGain & \MechanismQueueFixedPositiveGain\\
+Queue & Retargeting & \MechanismFullCapacityGain & \MechanismFullPositiveGain\\
+\bottomrule
+\end{tabular*}
+\tablenote{Entries are spread-three minus homogeneous differences, averaged over 80 common paths before rounding. $\bar H$ is mean active capacity and $p_+$ is the positive-activity share.}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=.94\textwidth]{figS4_mechanism_factorial.pdf}
+\caption{Paired spread-three contrasts across feedback worlds. The extensive-margin component is positive in all four worlds; conditional-capacity changes include selection and composition.}
+\label{fig:factorial}
+\end{figure}
+
+\subsection{Later low-fee stress test}
+On the later, lower-fee test paths, half-subsidy capacity is 0.000475 for homogeneous costs and 0.011482 for the threefold spread, a paired difference of 0.011007 with interval $[0.007604,0.015059]$. Costs retain their calibration-period levels as fee marks fall. The relative ranking survives, but both levels are near zero. Conditional HHI is based on only 2 of 30 homogeneous paths and 23 of 30 spread-three paths, so these sparse samples do not support a stable concentration comparison. This is a stress test of the scenario, not a prediction of historical Bitcoin hashrate.
+
+Detailed readiness and withdrawal diagnostics, the imposed reward-matching counterfactual, and PPO/frozen-opponent checks are reported in the supplement. They are auxiliary rule and policy diagnostics, not evidence for the headline cost-dispersion mechanism.
+
+\section{Mechanism interpretation}
+\subsection{What the decomposition identifies}
+The identity $\bar H=p_+C_+$ separates calendar-time activity from capacity conditional on operation; the symmetric Shapley terms in Eq.~\ref{eq:shapley} allocate their interaction exactly across those two margins. Conditional active HHI describes the operating mix only and is not an ownership or pool-concentration measure. The four fee/difficulty worlds are simulator interventions rather than naturally occurring treatments. Retargeting changes a protocol-inspired ease state; it is not a full Bitcoin Core consensus replay.
+
+Because the implementation scales transition charges with the unit-cost vector, we also replayed the original 30 queue-plus-retarget paths with entry, exit, and run-switch charges fixed at the capacity-weighted mean cost. The spread-three minus homogeneous contrast is $0.285$ for mean active capacity (bootstrap interval $[0.240,0.332]$) and $0.661$ for positive-activity share; the corresponding unit-cost-scaled contrasts are $0.287$ and $0.666$. The conditional-capacity contrast is $-0.482$ over 29 paired active paths and the conditional-HHI contrast is $+0.449$ over the same valid pairs. This sensitivity check does not make transition costs empirically identified, but it shows the headline continuity contrast is not produced by scaling every switching charge with the dispersed cost vector.
+
+\subsection{Sorting, continuity, and active concentration}
+Cost--capacity sorting changes the magnitude of the trade-off because a low-cost group with large $h_i$ can keep more capacity operating, while a low-cost small group mainly improves continuity. The reverse-rank, random-rank, and equal-capacity controls retain the direction of the capacity--HHI trade-off in the tested threefold-spread calibration but do not imply invariance to all assignments. In particular, HHI is mechanically sensitive to the vector $(h_i)$ among groups that operate; a result about active HHI should not be described as evidence that ownership became more concentrated.
+
+If all groups are idle, installed equipment supplies no active capacity; a persistent low-cost supplier can therefore raise calendar-time $\bar H$ while conditional HHI remains high. This is a service-continuity result, not evidence that a mining pool controls the chain. Pool organization, delegation, and ownership remain separate objects \cite{cong2021,arnosti2022}.
+
+\subsection{Implications for cryptoasset analytics}
+The framework gives protocol and market analyses three distinct outcomes: how much capacity operates on average, how often any capacity is active, and how concentrated the active mix is. None alone prices an attack or establishes long-run security; those conclusions require separate assumptions about hash power, propagation, and strategic deviation \cite{bonneau2015,eyal2014,sapirshtein2017,gervais2016,backbone2024}.
+
+The contribution is conditional but designed for adaptation. The curvature proposition and $p_+C_+$ decomposition can be recalculated for another revenue process or proof-of-work protocol, while an event-ledger implementation can expose whether feedback changes continuity or composition. Portability across independent simulators is not demonstrated here. Costs, workload marks, and policy rules remain assumptions unless independently observed; numerical verification and empirical validation answer different questions~\cite{fagiolo2007}.
+
+\section{Conclusion}
+When block rewards decline, capacity, continuity, and concentration are distinct outcomes that should be measured together. In the tested half-subsidy counterfactual with threefold cost dispersion, a low-cost tail operates through fee states that idle higher-cost groups, raising mean active capacity from \MechanismFullHomogeneousH{} to \MechanismFullWideH{} primarily by increasing time share with positive activity, while conditional active HHI rises from \MechanismFullHomogeneousHHI{} to \MechanismFullWideHHI{}. The design has important limits: five fixed-capacity groups, a local rather than forward-looking readiness rule, scenario costs, and imposed fee marks. The most useful next steps are to solve readiness as a forward-looking entry--exit problem and endogenize user bids and capacity investment.
+
+\section*{Reproducibility statement}
+The reproduction material contains source, configurations, seeds, the attributed 4,292-row fee snapshot, frozen paths, event records, and analysis scripts. All 640 headline runs were repeated with networking disabled in a digest-pinned Python container: summaries, operator ledgers, and numeric fee-path, trace, and ledger arrays agree exactly. This establishes numerical reproduction with the same simulator; it is not an independent economic validation. A further replay of all 640 headline runs and 320 controls retains every minute state, block/queue-service event, retarget, and operator cost. The 640 original numerical outputs remain exactly equal. A standalone checker reconstructs accounting and continuity from these rows. Older auxiliary batches retain their documented aggregate-only scope; event replay does not establish empirical validity. This build was frozen at \ReleaseTimestamp; the timestamp identifies the artifact version, not a study period.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

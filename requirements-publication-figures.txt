@@ -1,0 +1,3 @@
+# Exact quantitative figure dependencies. SciencePlots styles are vendored.
+-r requirements-reference-figures.txt
+textalloc==1.2.4

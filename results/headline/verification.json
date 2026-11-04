@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "evaluations": 640,
+  "paired_replicates": 80,
+  "cells": 8,
+  "path_trace_checks": 640,
+  "independent_replays": [
+    "d9f8cf6a8fa6518f_r000",
+    "317a8abfe634ab1d_r000",
+    "2bf6026693e792f4_r000",
+    "967a71ecbd13ebc4_r000",
+    "818090045fe81f45_r000",
+    "4c5adb5739728ada_r000",
+    "f9edc2f14debba09_r000",
+    "fd26ed395e27749b_r000"
+  ],
+  "cost_mean_and_ratio_checks": 640,
+  "pooled_extensive_intensive_identity": true,
+  "scope": "Saved-result, accounting, and replay audit; no claim about real-world miner behaviour."
+}

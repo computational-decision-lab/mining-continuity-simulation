@@ -1,0 +1,4 @@
+model,efficiency_j_th,price_cents_kwh,electricity_cost_usd_per_th_day
+Bitmain Antminer S19 Pro (110Th),29.545,8.497187,0.060252
+Bitmain Antminer S21 (200Th),17.500,8.497187,0.035688
+MicroBT WhatsMiner M60S (186Th),18.500,8.497187,0.037728

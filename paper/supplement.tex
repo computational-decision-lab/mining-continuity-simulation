@@ -1,0 +1,350 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[textwidth=130.75mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,longtable}
+\usepackage{hyperref,microtype}
+\usepackage{caption}
+\captionsetup[table]{font=small,labelfont=bf,position=top,skip=6pt,
+  justification=raggedright,singlelinecheck=false}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\E}{\mathbb{E}}
+\input{generated/participation_numbers}
+\input{generated/cost_robustness_numbers}
+\input{generated/mechanism_factorial_numbers}
+\input{publication_tables}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\title{Online Resource 1\\\large More Active Capacity, More Concentrated Supply:\\Cost Dispersion and Mining Continuity under Declining Block Rewards}
+\IfFileExists{author_supplement_metadata.tex}{\input{author_supplement_metadata}}{\author{}}
+\date{}
+\input{generated/caaw_extension_numbers}
+\begin{document}
+\maketitle
+\noindent Supplement to the anonymous CAAW 2027 paper. This resource provides analytical benchmarks, implementation definitions, and extended results, including baseline diagnostics, learning checks, deviation tests, and 72-hour participation experiments.
+
+\section{Analytical operating benchmark}
+This analytical section uses hourly flow units. Relative to the main paper's ten-minute notation, $D=1/e$ and $(f_i,g_i,v_i,u_i)=6(b_i,f_i^{\rm main},\kappa_i,r_i)$, representing equipment holding, readiness carrying, variable cost per unit capacity, and operating overhead respectively. Transition charges are paid once and are not multiplied by six. The implementation section below returns to ten-minute units.
+
+Fix normalized difficulty $D$, external fee state $x\in\{L,H\}$, and the operator's readiness commitment. Expected block revenue from operation is $6h_i(S+F_x)/D$ per hour because total intensity $6H/D$ multiplies the operator's winning share $h_i/H$. Readiness and ownership costs are incurred in both operating and waiting states. Let $c_i=v_ih_i+u_i$ denote the avoidable operating flow. The difference in current flow between operation and waiting is therefore $6h_i(S+F_x)/D-c_i$.
+
+For a known transition matrix $Q$, binary previous action $m$, discount factor $\beta<1$, and nonnegative switching costs $K^+,K^-$, the Bellman operator is a contraction in the sup norm with modulus $\beta$. Maximizing over a finite action set cannot enlarge the difference between continuation values, and row probabilities sum to one. Value iteration therefore converges to a unique bounded value function. This establishes a decision-problem result, not a Nash-equilibrium proof for the endogenous queue world.
+
+Define the switch-free value difference
+\[
+ B(x)=\Delta t\left[6h_i(S+F_x)/D-c_i\right]
+ +\beta\sum_{x'}Q_{xx'}[V(x',1)-V(x',0)].
+\]
+Starting from idle, the on-minus-off action value is $B(x)-K^+$. Starting from operation, it is $B(x)+K^-$. An idle miner therefore starts when $B(x)\ge K^+$, and an operating miner continues when $B(x)\ge-K^-$. Inside the value-space interval $[-K^-,K^+]$, the preceding state determines the decision. Strict inequalities identify the unique action; at equality the numerical solver retains the prior action. Without switching costs, the preceding action has no payoff effect, so continuation values cancel and the rule compares current avoidable flow. Monotonic reward states alone do not imply a general comparative-static theorem for volatility or complete equilibrium.
+
+\subsection{Readiness: local withdrawal versus round-trip break-even}
+For a known idle interval $\tau$, withdrawal followed by return saves readiness expense only if $g_i\tau>J_i^-+J_i^+$, ignoring discounting and additional operating transitions. With $g_i=.03\bar\kappa h_i$ per hour and $J_i^-+J_i^+=13.2\kappa_i h_i$, the break-even time is $440\kappa_i/\bar\kappa$ hours, or \RoundTripLowerHours{}--\RoundTripUpperHours{} hours at spread 1.5. This calculation concerns a plan that includes subsequent return.
+
+The implemented threshold instead maximizes a local cash-flow score. For feasible candidate $y=(z,o)$ and preceding state $y^-=(z^-,o^-)$, it evaluates
+\[
+ Q_i^{\rm local}(y\mid y^-)=\tau\left[6h_i(S+\widehat F)o/D-f_i-g_i z-(v_i h_i+u_i)o\right]
+ -C_i(y^-,y),
+\]
+where
+\begin{align*}
+ C_i(y^-,y)={}&K_i^+\ind\{o>o^-\}+K_i^-\ind\{o<o^-\}\\
+ &+J_i^+\ind\{z>z^-\}+J_i^-\ind\{z<z^-\}.
+\end{align*}
+The observed fee opportunity is held fixed over $\tau$, with no continuation or terminal-state value. For a committed operator, waiting and withdrawal share the same operation-off charge, so $Q_i^{\rm local}(0,0)-Q_i^{\rm local}(1,0)=g_i\tau-J_i^-$. The single-exit break-even time is $40\kappa_i/\bar\kappa$ hours, or \SingleExitLowerHours{}--\SingleExitUpperHours{} hours. At a 24-hour horizon, waiting dominates withdrawal; at 72 hours, withdrawal can dominate waiting even though full round-trip savings remain negative. A future return is charged when it occurs. Whether operation dominates either idle state depends separately on the observed revenue opportunity.
+
+The daily horizon applies to all feasible candidates, including in worlds that disable withdrawal. Between daily reviews the operating horizon is one hour. The instantaneous rule uses the decision interval instead. Action ties retain the current feasible state. The test suite verifies that a zero-reward 24-hour rule chooses waiting, a 72-hour rule chooses withdrawal, only current exit fees are charged, and all five round-trip thresholds exceed 72 hours. This separates an executable heuristic from the dynamic-programming benchmark.
+
+\subsection{Independent numerical verification}
+The example solver uses hourly decisions, $S=0$, $h=1$, $D=1$ in a unit-intensity normalization, fee states $.6,1.6$, unit operating costs $1,1.2$, transition matrix
+\[
+ Q=\begin{pmatrix}.9&.1\\.2&.8\end{pmatrix},\qquad
+ \beta=\exp[-\log(2)/48],
+\]
+and on costs $0,.2,2,5$, with off costs one quarter of on costs. This standalone illustration uses an arbitrary monetary scale and does not represent the fee-data fit. For each case, \texttt{reference\_model/mdp.py} solves value iteration and independently evaluates all 16 deterministic stationary policies by solving their four-state linear systems. The upper envelope agrees within $7\times10^{-10}$; all Bellman residuals fall below $10^{-11}$.
+
+State order is low/idle, low/on, high/idle, high/on. At cost 1 and on cost 0, the optimal action vector is $(0,0,1,1)$. At cost 1 and on cost 5, it becomes $(0,0,0,1)$: in the high state an incumbent remains operating while an idle operator does not start. Cost 1.2 yields the same persistence vector at on cost 2. These examples verify that switching costs can separate decisions; they do not establish the exact fee boundaries in the full world.
+
+\section{Event clock, queue, and cash-flow implementation}
+One implementation unit equals ten minutes. The tick is $.1$ units, a day 144 units, and the default evaluation interval 20,160 units (3,360 hours). Tick indices determine calendar boundaries; floating-point accumulation is not used to decide midnight or the warm-up cutoff. Actors choose all actions before event advancement. Multiple blocks can occur during a tick, and retargeting changes intensity for its remaining portion.
+
+The event sampler carries a residual unit-exponential hazard and integrates active intensity until a block occurs. A zero rate leaves the residual untouched while clock and arrivals proceed. Block winner and policy-action streams are independent of the hazard stream. Shared seeds across treatments specify a coupling of external randomness, not equality of realized block times or economic observations. After each block, a new hazard is drawn; retargeting occurs immediately at the stated boundary.
+
+Queue cohorts contain workload mass, fee density, arrival start time, and birth day. At each new day, expired cohorts are removed before the new cohort is initialized. The fluid fee density equals $L_d/\rho$. Between decisions, arrivals are continuous and recorded up to each event time. At a block, up to one capacity unit is consumed in descending density order. Within a daily cohort, the start time advances by consumed mass divided by arrival rate; this yields a workload-weighted served waiting time. Remaining demand can be censored at the horizon. Served delay is not the average delay of all users; expiry and remaining backlog are reported separately.
+
+Let $A$, $C$, $X$, and $Q$ denote total arrived, collected, expired, and pending fee value. Starting from an empty queue, $A-C-X-Q=0$ to numerical precision. Over the measured window, opening pending value is added. External-fee controls intentionally do not satisfy this queue-value identity because their block payment is a lagged external mark. They remain valid, clearly labelled reward scenarios.
+
+\subsection{Smoothing and financing}
+For a $k$-block account, a collected amount $F_n$ is divided among payment slots $n,\ldots,n+k-1$. The decision feature includes the already scheduled next payment and the expected current fraction $F_n/k$; it does not expose the unsmoothed fee as immediately available income. The account has no initial injection and remains a network account when an operator withdraws. Fees are distributed to future realized winners. No claim is made about ownership of account balances or strategic settlement contracts outside this definition.
+
+For opening balance $B_0$, measured collected fees $C$, paid fees $P$, and closing balance $B_T$, the exact budget identity is $B_0+C-P-B_T=0$. The clock is a block clock: no block means no release, even though calendar-time costs persist. This cold-account property can make shutdown absorbing for a myopic rule. A calendar-clock account, seeded balance, or guaranteed minimum release would represent a distinct design.
+
+A subsidy floor changes each block payment to $S_0\max(s,.25)$. Added financing equals $S_0\max(.25-s,0)$ per realized block. At $s=0$, the fixed-rule average incremental expenditure is $.507$ normalized BTC/hour, with path-bootstrap interval $[.297,.739]$. At $s\ge.25$ it is zero. The fee account and subsidy floor do not share the same budget. Only smoothing has an independently trained PPO setting; the floor is a fixed-rule fiscal comparison and is not represented as a fully adapted equilibrium policy ranking.
+
+\section{Data provenance and splitting}
+The public snapshot endpoint is
+\begin{quote}\small
+\url{https://community-api.coinmetrics.io/v4/timeseries/asset-metrics}
+\end{quote}
+with asset \texttt{btc}, frequency \texttt{1d}, requested metrics \texttt{BlkCnt,FeeTotNtv,IssTotNtv}, start \texttt{2015-01-01}, and end \texttt{2026-10-01}. Five paginated JSON responses are retained. Difficulty was not available at the unauthenticated endpoint and is not described as a fitted daily series. Raw field values are normalized into one dated CSV; row dates must be increasing and all block counts positive. No commercial miner dataset or private input is used.
+
+The normalized CSV SHA-256 is
+\begin{quote}\small
+\texttt{052ad4d3da46508df801f42b7accd5299f}\allowbreak\texttt{08a0b639d37e5df8b22a7640e4c6f6}.
+\end{quote}
+This hash is checked before every main loading operation. The provider's archive uses CC BY-NC 4.0; attribution and source terms accompany the data. Software, official Springer template files, and their dependencies retain separate terms. No blanket unrestricted license is assigned to the data.
+
+\begin{table}[ht]
+\caption{Daily fee-mark distributions by chronological split.}
+\pubtable\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l *{3}{S[table-format=4.4]}@{}}\toprule
+Statistic & {Calibration} & {Validation} & {Test}\\\midrule
+Number of days & 2,575 & 858 & 859\\
+\addlinespace[2pt]
+Mean & 0.6057 & 0.3204 & 0.0544\\
+Median & 0.2935 & 0.1494 & 0.0293\\
+90th percentile & 1.4366 & 0.7383 & 0.1011\\
+99th percentile & 4.5142 & 2.8992 & 0.4146\\
+\addlinespace[2pt]
+Lag-one correlation & 0.9678 & 0.7739 & 0.6501\\\bottomrule
+\end{tabular*}
+\tablenote{A daily fee mark is total daily BTC fees divided by 144. Means and quantiles are in BTC per target block; correlation is unitless. These statistics describe the fee inputs only.}
+\end{table}
+
+Fourteen-day moving-block resampling chooses starting positions wholly inside the assigned chronological split and concatenates until the requested duration is reached. A simulation does not read dates or access later observations through its actor. The contemporary cohort bid becomes observable through its arriving workload; the simulation does not grant knowledge of tomorrow's mark. The external-fee ablation uses a one-day lag. Bootstrap boundaries approximate long-run time dependence; alternate block lengths change that approximation. A held-out fee path is an external-input stress test, not a regression explaining observed miner switching.
+
+\subsection{Public cost calibration layer}
+The replication archive includes a small public cost-calibration layer collected on 26 October 2026 at 15:03:18 UTC. ASIC Miner Value model pages report nominal specifications for three SHA-256 machines (Bitmain Antminer S19 Pro, Bitmain Antminer S21, and MicroBT WhatsMiner M60S), while monthly U.S. industrial electricity prices come from the EIA retail-sales API for January 2024--August 2026. The source URLs, query, retrieval timestamp, raw files, derived electricity-only proxy, and SHA-256 hashes are recorded in \texttt{data/public\_calibration/manifest.json} and its companion CSV files. The resulting proxy and its interpretation are given once, with the complete table, in Section~\ref{sec:public-cost-proxy}.
+
+This layer provides a calibration boundary and a sensitivity anchor. It does not identify miner-level electricity contracts, cooling load, curtailment, hardware utilization, or installed-capacity ownership. It also does not provide the missing mean-cost-by-spread-by-subsidy surface or the 120 cost-order enumeration; those remain explicit computational extensions rather than silently inferred evidence.
+
+\subsection{Block-level fee-granularity audit}
+To quantify the short-run variation that daily fee marks can smooth, the archive also freezes the public \href{https://mempool.space/docs/api/rest}{mempool.space three-day block-fee endpoint} on 26 October 2026 at 15:02:17 UTC. The endpoint returns 464 included blocks with exact fee amounts for this time window. The mean is 1.321 million satoshis per block, the median is 1.040 million, the 90th percentile is 2.815 million, and the standard deviation is 1.069 million. The raw JSON and summary are stored in the replication archive's \texttt{public\_calibration} directory. The sample demonstrates that block-level fee timing contains substantial variation, but it is a recent validation window rather than a historical replacement for the daily Coin Metrics process. No simulator parameters or reported outcomes are refit to this sample in the present version; a block-level counterfactual is a prespecified next experiment.
+
+\section{Observation, masks, learning, and seeds}
+The actor's 14 features are reference-normalized subsidy, log next-payment opportunity, log queue mass, scaled oldest-cohort age, log ease, lagged active capacity, own commitment, own operation, daily-review indicator, own normalized cost, own capacity, current flow margin, epoch block fraction, and epoch elapsed time. A policy cannot choose withdrawal or re-entry between daily reviews. Waiting is masked when timing is disabled. Changed commitment is masked when exit is disabled. The current exit state remains feasible, and all masks have at least one valid action.
+
+The actor and critic have separate $14\rightarrow32\rightarrow32$ tanh networks, followed by three logits or one value. Orthogonal initialization and stochastic categorical evaluation are used. With minute decisions, $\gamma=\exp[-\log(2)/(48\cdot60)]$. Advantages use backward generalized advantage estimation with $\lambda=.99$, with zero terminal bootstrap at each finite training episode. Returns and actor objective are computed from actual cash-flow rewards, scaled by the focal operator's capacity times the calibration reference reward. Advantage standardization, entropy regularization, value loss, global gradient clipping, and KL early stopping are explicit in source. The performance metric remains undiscounted calendar profit.
+
+Each root uses five threshold-cloning trajectories and 30 PPO focal-operator rollouts, each lasting 28 days. This produces 1,411,200 focal state/action samples per root including cloning. An operator receives only six PPO response updates in the population procedure; six rounds should not be interpreted as convergence. The policy population consists of entire frozen profiles rather than independent draws for each opponent. A rollout draws one profile uniformly and replaces its focal actor with the current actor. There is no estimated payoff tensor or general-sum meta-equilibrium computation.
+
+\begin{table}[ht]
+\caption{Locked learning hyperparameters.}
+\pubtable\begin{tabularx}{\linewidth}{@{}Yr@{}}\toprule
+Parameter & Value\\\midrule
+Training days / response rounds & 28 / 6\\
+Clone epochs & 4\\
+PPO epochs / minibatch & 4 / 4,096\\
+Learning rate / clipping & 0.0003 / 0.2\\
+Entropy coefficient / GAE lambda & 0.002 / 0.99\\
+Discount half-life & 48 hours\\
+Gradient norm / KL target & 0.5 / 0.03\\
+Independent seeds per scenario & 10\\
+Validation / test paths per root & 5 / 5\\
+Deviation validation / test paths & 2 / 5\\
+Deviation updates / days per update & 6 / 28\\\bottomrule
+\end{tabularx}
+\tablenote{These are the values used in the scientific run, including where a runner's command-line defaults differ.}
+\end{table}
+
+Root seeds are 900000--900009 in every scenario, but each independently retrains its own population. Training, population draws, network initialization, fee generation, event hazards, block winners, and policy draws have separate documented seed offsets. Baseline demand seeds are $100000+r$ for calibration and $200000+r$ for test, with block roots $300000+r$. Learning evaluation demand roots are $700000+1000\cdot\text{root}+j$ and block roots $800000+1000\cdot\text{root}+j$. Deviation evaluation has new roots with an additional test-only offset. These formulas permit exact replays; no future random tape is a policy input.
+
+All ten training roots per scenario and their evaluation selections are retained. Execution provenance, failure/recovery records, and snapshot reconstruction details are documented separately in \texttt{REPRODUCIBILITY.md} and the archived logs.
+
+\section{Extended results and their boundaries}
+\subsection{Wide cost dispersion, sorting, and later fees}
+The targeted follow-up adds four calibration-fee configurations at half subsidy: spread-three costs with reversed, random, or equal-sized capacity assignments, plus homogeneous costs with equal capacities. The original diagnostic below has 30 paths per setting; the later 80-path extension is reported separately. The simulator, mean unit cost, daily and hourly horizons, and fee process are unchanged. Each rank control permutes the geometric relative-cost ranks and then renormalizes by the installed-capacity-weighted mean. This preserves the stated mean and maximum/minimum ratio, not the baseline absolute-cost multiset. Default spread-one/1.5/three calibration and later-fee groups are reanalyzed from the existing baseline. These are diagnostics requested after the main results were examined. The later-fee observations have not been used to refit costs, thresholds, or learned actors; their reanalysis is not a newly locked confirmation sample.
+
+\begin{table}[ht]
+\caption{Cost assignment and fee-environment diagnostics at half subsidy.}\label{tab:cost-robustness}
+\pubtable\begin{tabularx}{\linewidth}{@{}Y S[table-format=1.6] S[table-format=1.3] r S[table-format=1.4]@{}}\toprule
+Scenario & {Capacity} & {\thead{Active\\HHI}} & \thead{Eligible\\$n_H/30$} & {\thead{All-idle\\share}}\\\midrule
+\tablerows{generated/cost_robustness_table.tex}
+\end{tabularx}
+\tablenote{Capacity and all-idle share use all 30 paths. HHI is the mean of eligible paths' time-weighted active HHI; all-idle paths are excluded. Rows with only two eligible paths are descriptive. Six decimals retain the scale of sparse later-fee activity.}
+\end{table}
+
+\begin{table}[ht]
+\caption{Paired cost-dispersion contrasts under calibration fees.}\label{tab:cost-paired}
+\pubtable\begin{tabularx}{\linewidth}{@{}Yccr@{}}\toprule
+Cost assignment & \thead{Capacity\\change} & \thead{HHI\\change} & \thead{HHI pairs\\$n/30$}\\\midrule
+\tablerows{generated/cost_robustness_contrasts_table.tex}
+\end{tabularx}
+\tablenote{Means and 95\% path-bootstrap intervals for spread-three minus homogeneous outcomes. Capacity uses all 30 pairs; HHI uses the 29 common-active pairs. The equal-capacity contrast uses a homogeneous equal-capacity reference.}
+\end{table}
+
+The capacity--concentration trade-off persists under reversed and random ranks and equal sizes in these calibration scenarios. Reversal changes which capacity is cheap and eliminates all-idle time despite lowering average capacity relative to the default spread-three ordering. Mean-preserving recentering follows every assignment. The random-assignment experiment draws one cost permutation at seed $400000+r$ for each path; its intervals integrate shock and assignment variation rather than exhaustively identifying every sorting pattern.
+
+With later fee inputs, spread-three minus homogeneous capacity is \LaterWideCapacityGain{} $[\LaterWideCapacityLower{},\LaterWideCapacityUpper{}]$ across all 30 pairs. However, conditional HHI is defined on only \LaterHomogeneousHHIn{}/30 homogeneous paths, \LaterDefaultHHIn{}/30 spread-1.5 paths, and \LaterWideHHIn{}/30 spread-three paths. The two paired paths with positive activity in both the homogeneous and spread-three treatments concern the rare demand realizations on which both cost configurations operate. They cannot establish a stable concentration response over the full later-fee distribution. No HHI value is imputed for all-idle paths; means and eligible counts are shown together rather than presenting two-path bootstrap intervals as broad evidence. Cost normalization remains fixed to the calibration fee mean, so this exercise does not represent contemporaneous global mining profitability.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figS1_cost_diagnostics.pdf}
+\caption{Conditions of the capacity--concentration trade-off at half subsidy. Panels (a) and (b) show paired spread-three minus homogeneous changes in capacity and conditional active HHI under four cost assignments, with 95\% path-bootstrap intervals. Capacity uses 30 pairs and HHI 29 active pairs; equal capacities use a matched homogeneous reference. Panel (c) shows mean capacity and 95\% intervals across 30 later-fee paths per cost ratio. Panel (d) reports descriptive conditional HHI and eligible counts (2/30, 2/30, and 23/30). It has no uncertainty intervals and does not establish a concentration effect over the later-fee distribution.}\label{fig:cost-diagnostics}
+\end{figure}
+
+\section{Monte Carlo precision and path-count diagnostic}
+The experimental unit is the paired demand/hazard path. The focused factorial contains 80 paths per cell (640 runs); the first 30 reproduce the archived summaries exactly. We resample those 80 paths jointly 20,000 times and recompute the treatment contrast, pooled conditional means, Shapley components, and eligible HHI contrast in each draw. The table focuses on the queue-plus-retargeting headline cell. The projected path count solves for a 95\% normal-approximation half-width equal to 10\% of the observed absolute estimate, using the paired-bootstrap standard error scaled by $\sqrt{80}$. This is a stated precision target, not evidence from additional independent runs. The 80-path capacity interval is [0.255,0.311] around 0.283, with maximum relative half-width below 10\%; the positive-activity interval is [0.602,0.694] around 0.648. These are achieved precisions in this extended batch. HHI uses 76 common-active pairs; its contrast of 0.442 need not equal the difference of means computed on different eligible cohorts. The new reverse-rank, equal-capacity, and 1.5-ratio controls use 80 paths; the remaining archived robustness batches retain 30.
+
+\begin{table}[ht]
+\caption{Monte Carlo precision in the queue-plus-retargeting world.}
+\pubtable\begin{tabularx}{\linewidth}{@{}Y S[table-format=2.0] S[table-format=-1.3] c S[table-format=2.0]@{}}\toprule
+Outcome & {$n$} & {Estimate} & 95\% CI & {\thead{Projected\\$n$}}\\\midrule
+\tablerows{generated/caaw_precision_table.tex}
+\end{tabularx}
+\tablenote{CIs use paired-path bootstrap resampling. Projected $n$ targets a 95\% half-width of 10\% of the absolute estimate; it is a precision diagnostic, not additional executed paths. HHI uses common-active pairs only.}
+\end{table}
+
+\subsection{Extended controls and no-block intervals}
+The new diagnostic uses the same 80 demand/hazard seeds as the headline and adds reversed threefold ranks, equal-capacity homogeneous and threefold assignments, and the 1.5 ratio under the original capacity order: 320 runs. All 180 overlapping 30-path records across the comparable original and extended cells match exactly. The extension was designed after inspecting earlier results and is an exploratory robustness check.
+
+\begin{table}[ht]
+\caption{Extended continuity controls: 80 paths per setting.}
+\pubtable
+\begin{tabularx}{\linewidth}{@{}Y S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.1]@{}}\toprule
+Assignment, ratio & {$\bar H$} & {$p_+$} & {HHI} & {Longest gap (d)}\\\midrule
+\tablerows{generated/caaw_extension_rows.tex}
+\end{tabularx}
+\tablenote{Mean longest no-block interval includes the first and last boundary spells inside the evaluation window. HHI eligibility is 76, 78, 80, 80, 76, and 80 paths in row order. No interval is extrapolated beyond follow-up; these are model stress durations.}
+\end{table}
+
+Relative to its matched homogeneous baseline, reversed assignment raises capacity by $\ExtReverseHContrast$ ($\ExtReverseHCI$); equal capacities raise it by $\ExtEqualHContrast$ ($\ExtEqualHCI$). The moderate 1.5 ratio raises capacity by $\ExtModerateHContrast$ ($\ExtModerateHCI$) and positive activity by $\ExtModeratePContrast$ ($\ExtModeratePCI$), while changing the mean longest interval by $\ExtModerateGapContrast$ days (signed difference; interval $\ExtModerateGapCI$). The original threefold assignment produces a larger capacity gain but less continuous operation than reversed ranks. These comparisons distinguish average service from interruption tails; they are not forecasts of Mainnet block intervals.
+
+\section{Public hardware and electricity-cost proxy}\label{sec:public-cost-proxy}
+Table~\ref{tab:cost-proxy} combines public device specifications with the U.S. Energy Information Administration's monthly industrial-sector electricity price, averaged over January 2024--August 2026. The proxy is electricity cost per TH/s-day at one common tariff. It is a relative benchmark only: it excludes cooling, labour, hosting, maintenance, financing, curtailment, and mine-specific power contracts, and it cannot be mapped directly into the model's normalized $\kappa_i$ units without additional price and capacity calibration.
+
+\begin{table}[ht]
+\caption{Electricity-only mining-cost proxies at a common tariff.}
+\label{tab:cost-proxy}
+\pubtable\begin{tabularx}{\linewidth}{@{}Y S[table-format=2.3] S[table-format=1.6] S[table-format=1.3]@{}}\toprule
+ASIC model & {\thead{Efficiency\\(J/TH)}} & {\thead{Electricity cost\\USD/(TH/s-day)}} & {\thead{Ratio to\\S21}}\\\midrule
+Antminer S19 Pro 110 TH/s & 29.545 & 0.060252 & 1.688\\
+\addlinespace[2pt]
+Antminer S21 200 TH/s & 17.500 & 0.035688 & 1.000\\
+\addlinespace[2pt]
+WhatsMiner M60S 186 TH/s & 18.500 & 0.037728 & 1.057\\
+\bottomrule\end{tabularx}
+\tablenote{All three devices use a tariff of 8.497 cents/kWh. Ratios compare electricity-only costs with the S21; they do not estimate total operating costs or establish an industry-wide cost distribution.}
+\end{table}
+
+At the same U.S.-average tariff, the observed specification range is approximately 1.69 to 1.00 across these three machines. This provides a plausible hardware-efficiency anchor near the 1.5 spread scenario but does not support interpreting the 3.0 ratio as an observed industry cost range. The threefold spread remains a stress scenario whose realism would require mine-level electricity contracts, cooling overhead, utilization, and equipment mix.
+
+\subsection{72-hour four-cell diagnostic}
+The participation horizon is increased from 24 to 72 hours, leaving the one-hour operating score horizon, minute decision frequency, daily review frequency, costs, information, warm-up, and evaluation length unchanged. All four worlds use the same 30 calibration demand and event-stream roots as the corresponding default cases. This follow-up was designed after inspecting the baseline horizon sensitivity; it is a diagnostic extension, not a fresh confirmatory sample. Its 120 evaluations include 30 D paths that exactly reproduce the earlier 72-hour runs, including every ledger and daily trace.
+
+\begin{table}[ht]
+\caption{Participation margins with a 72-hour horizon.}\label{tab:long-participation}
+\pubtable\begin{tabularx}{\linewidth}{@{}Yccc@{}}\toprule
+World & \thead{Active\\capacity} & \thead{Net profit\\per hour} & \thead{Withdrawals\\per path}\\\midrule
+\tablerows{generated/participation_channels_table.tex}
+\end{tabularx}
+\tablenote{Half subsidy, cost spread 1.5; means and 95\% paired-path bootstrap intervals over 30 paths. Profit is normalized BTC/hour. A disables both margins, B allows waiting, C allows withdrawal, and D allows both. Dashes indicate unreported contrasts.}
+\end{table}
+
+The capacity interaction is \LongInteractionH{} $[\LongInteractionLowerH{},\LongInteractionUpperH{}]$, so the two individual capacity losses still cannot be added. However, $M_D-M_B=-\LongWithdrawalLossH{}$ $[\LongDminusBLowerH{},\LongDminusBUpperH{}]$: enabling withdrawal now reduces capacity beyond waiting alone. D records \LongDExits{} withdrawals per path; its withdrawal-count difference from C is \LongExitInteraction{} $[\LongExitInteractionLower{},\LongExitInteractionUpper{}]$, with the interval including zero. Waiting therefore does not eliminate withdrawal in this extension. The observed exits are consistent with the current-transition score and cannot validate recovery of entry plus exit costs over 72 hours.
+
+\subsection{Robustness neighbourhood}
+Table~\ref{tab:robust} reports default-threshold sensitivities at half subsidy and cost spread 1.5. Each row is an individually defined scenario; intervals condition on that assumption rather than integrating over a statistically identified uncertainty distribution. Their full configurations and all other subsidy settings are in \texttt{design.json} and \texttt{summary.csv}. Means, medians, standard errors, and intervals are retained even for all-zero outcomes.
+
+\begin{table}[ht]
+\caption{Sensitivity of half-subsidy outcomes to model assumptions.}\label{tab:robust}
+\pubtable\begin{tabularx}{\linewidth}{@{}Yccc@{}}\toprule
+Setting & \thead{Active\\capacity} & \thead{Active\\HHI} & \thead{Withdrawals\\per path}\\\midrule
+\tablerows{generated/robustness_table.tex}
+\end{tabularx}
+\tablenote{Means with 95\% bootstrap intervals; 30 paths per setting. A dash denotes HHI undefined under permanent inactivity. Each row varies the stated assumption and does not represent uncertainty over all model assumptions jointly.}
+\end{table}
+
+The one-hour observation-lag threshold control exactly matches the default because aggregate capacity is absent from that threshold's current-flow comparison. It does not validate PPO under delayed observation. Workload treatments preserve incoming fee value by adjusting fee density inversely with workload. Their effects therefore concern capacity allocation while total incoming fee value remains fixed. A longer horizon confirms one participation range but cannot prove unique stationarity. The finite down/up experiment compares repeated parameters over late plateau windows; no stationary-hysteresis claim is made.
+
+\subsection{Reward matching and absolute profit}
+Ten separate full-capacity, fixed-difficulty calibration paths set the reference collected fee $.537715$ per block. Matching scales fee inflow before behavioral changes occur. The matched paths retain endogenous service and expiration, so a change in behavior can alter actual payments. The reference sampling uncertainty is not integrated into the reported 30-path matched-treatment intervals; the factors are held fixed once calibrated. This is an additional limitation of their quantitative precision.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figS2_composition.pdf}
+\caption{Subsidy decline versus pre-response reward matching: active capacity (a) and realized fee share (b). Lines and bands show means and 95\% bootstrap intervals across 30 paths. Higher fee input is imposed, not inferred from a user equilibrium; realized receipts remain endogenous.}\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig5_strategies.pdf}
+\caption{Calibration-path strategy comparison: normalized profit (a) and active capacity (b). The continuous, instant-threshold, cost-aware-threshold, and withdrawn labels refer to forced operation, the instantaneous rule, the default switching-cost rule, and withdrawal, respectively. Absolute profit and the zero line prevent baseline-loss percentages from dominating the interpretation. Bands are 95\% bootstrap intervals for means.}\end{figure}
+
+\subsection{Restricted unilateral deviations}
+Each candidate changes only one operator's policy. Other actors remain frozen, though their state observations evolve after the intervention. Candidate scores use two validation fee paths drawn from the validation data. Only the selected candidate is tested on five independent paths from the later fee data. All 200 per-operator/root/scenario records include the candidate list, validation scores, chosen response, incumbent and deviated test profits, five paired gains, and the response-training budget.
+
+The aggregate report averages operator gains within each root and resamples the ten root bundles. Operators within a root are not treated as independent replicates. A positive aggregate gain is a searched-instability diagnostic, not a mathematical bound on the maximum profitable deviation. A negative test gain can occur even with an incumbent candidate because a noisy validation comparison chooses a response that generalizes poorly. No candidate is re-selected on test data.
+
+\IfFileExists{generated/deviation_table.tex}{%
+\begin{table}[ht]
+\caption{Validation-selected unilateral deviations on independent tests.}
+\pubtable\begin{tabularx}{\linewidth}{@{}Ycr@{}}\toprule
+Scenario & \thead{Gain\\{[95\% CI]}} & \thead{Positive point\\gains / 50}\\\midrule
+\tablerows{generated/deviation_table.tex}
+\end{tabularx}
+\tablenote{Gain is individual normalized BTC/hour, averaged across operators within each of ten independent roots. The final column counts positive point estimates among the 50 operator--root pairs.}
+\end{table}}{}
+\IfFileExists{figS3_deviations.pdf}{%
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{figS3_deviations.pdf}
+\caption{Independent restricted-deviation gains and 95\% root-bootstrap intervals. Full candidate selection records and per-operator outcomes remain in the replication material.}\end{figure}}{}
+
+\section{Mechanism decomposition and feedback factorial}
+For each paired path, let $H_t$ denote active capacity, $P=\Pr(H_t>0)$ its positive-activity share, and $C=\E[H_t\mid H_t>0]$. The identity $\E[H_t]=PC$ is evaluated on the common 80-path shock coupling. We describe the spread-three minus homogeneous contrast with the symmetric product decomposition
+\[
+\Delta \E[H_t]=\frac{C_1+C_0}{2}\Delta P+\frac{P_1+P_0}{2}\Delta C,
+\]
+where $C_j$ is the pooled conditional mean for treatment $j$ and is defined only when $P_j>0$. The first term is the activity-share Shapley component and the second is the conditional-capacity Shapley component. This is an algebraic decomposition, not a causal decomposition of the simulator; $\Delta C$ is not the mean of path-level conditional-capacity differences. The conditional-capacity term includes changes in which paths are active and therefore reflects selection and composition. Bootstrap resampling is performed at the paired-path level and recomputes all components; HHI is never assigned a value on an all-idle path.
+
+\begin{table}[ht]
+\caption{Capacity, continuity, and concentration across feedback worlds.}
+\pubtable\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r *{5}{S[table-format=1.3]} r@{}}\toprule
+\thead{Cost\\ratio} & {$\bar H$} & {$p_+$} & {$C_+$} & {\thead{All-idle\\share}} & {\thead{Active\\HHI}} & \thead{HHI paths\\$n_H/80$}\\\midrule
+\tablerows{generated/mechanism_factorial_table.tex}
+\end{tabular*}
+\tablenote{Each world uses 80 paired paths. $\bar H$ is mean active capacity, $p_+$ is positive-activity share, and $C_+$ is pooled conditional capacity. HHI averages eligible paths' conditional active HHI; the last column reports the eligible count. The two feedback switches are fee-queue service and difficulty retargeting.}
+\end{table}
+
+At homogeneous costs, the full queue-plus-retargeting world has
+\[
+  (\E[H],P,C)=(\MechanismFullHomogeneousH{},\MechanismFullHomogeneousP{},\MechanismFullHomogeneousC{}),
+\]
+whereas at a threefold cost ratio it has
+\[
+  (\E[H],P,C)=(\MechanismFullWideH{},\MechanismFullWideP{},\MechanismFullWideC{}).
+\]
+The increase in average capacity is therefore associated with more calendar time containing some operation, while conditional capacity is lower. The active HHI increase is conditional on activity and is reported with its eligible path count. The result identifies a mechanism within the specified fee environment and local rule; it does not establish a universal comparative static for all fee processes.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figS4_mechanism_factorial.pdf}
+\caption{Spread-three minus homogeneous contrasts across four feedback worlds. The positive-activity and conditional-capacity panels show the two symmetric Shapley components; pooled $\Delta C$ is shown separately in the source JSON. HHI remains conditional on positive activity and uses the eligible paired paths reported in the table.}
+\label{fig:mechanism-factorial}
+\end{figure}
+
+\section{Audits, files, and reproduction}
+The baseline batch checks 7,080 unique run IDs, 236 configurations, 35,400 aggregate operator ledgers, and 540 paired economic-path units. Maximum full-window fee conservation error is $1.11\times10^{-7}$ normalized BTC, measured-window error $9.39\times10^{-8}$, smoothing-account error $5.36\times10^{-9}$, and saved operator-ledger identity discrepancy is zero at reported precision. Twelve baseline paths replay from their frozen fee arrays. Learning checks all saved actor hashes and six selected test-path replays, and verifies that each checkpoint is selected using only validation scores. Those historical release checks operate on daily traces and aggregate ledgers. The new event replay described below covers the headline factorial and targeted extended controls.
+
+The 72-hour extension additionally checks 120 unique run IDs, 600 operator ledgers, 30 paired four-cell units, four replays, and exact agreement of all 30 D paths with the original horizon sensitivity. The 40-test suite and analytic enumeration constrain implementation and accounting; empirical and equilibrium interpretation remains subject to the boundaries stated in the main text.
+
+The cost/size diagnostic checks 120 new runs and 180 archived runs, 1,500 ledgers, 60 shared fee-split/path bundles, and ten saved-path replays. Every cost assignment preserves the installed-capacity-weighted mean and the stated maximum/minimum cost ratio. The audit checks that later-fee costs are unchanged and that an undefined HHI coincides with zero measured activity.
+
+The expanded headline factorial contains 640 runs (80 paths in each of eight cells). The first 30 paths in every cell reproduce the earlier factorial exactly. All 640 runs were then repeated in a separate digest-pinned Python 3.10.19 container with NumPy 2.2.6, Numba 0.61.2, and llvmlite 0.44.0, networking disabled and source mounted read-only. Every summary and operator ledger agrees exactly; the maximum absolute differences in numeric fee-path, daily-trace, and ledger arrays are zero. The package includes the comparison certificate and the Docker recipe. A further 960-run replay retains 232,243,200 minute rows, 6,714,793 block events, and 2,345 retarget rows including warm-up. It covers the unchanged 640-run headline plus 320 targeted controls. Every original headline summary, operator ledger, and daily trace remains exactly equal. The new rows record states, queue fees served, receipts, ease changes, and per-minute operator costs. They are regenerated event records bound to the same inputs, not previously missing historical files.
+
+The recorded build uses Python 3.10, NumPy 2.2.6, Numba .61.2, llvmlite .44.0, PyTorch 2.5.1 (CPU is sufficient), Matplotlib 3.10.7, and textalloc 1.2.4 for figure labels. The working repository records reproduction commands and separate verification and full-experiment modes; a clean-room rerun still requires the frozen raw inputs, exact source snapshot, and complete result archive.
+
+\begin{description}
+\item[] \textbf{\texttt{powstudy/}}\par
+Main fluid event kernel, fee splitting, immutable design, and masked PPO.
+\item[] \textbf{\texttt{reference\_model/mdp.py}}\par
+Exact small-benchmark solver and independent policy enumeration.
+\item[] \textbf{\texttt{results/ce\_final\_20261013/}}\par
+Final baseline configuration, source hashes, runs, ledgers, fee arrays, summaries, and audits.
+\item[] \textbf{\texttt{results/learning\_20261013/}}\par
+Training logs, profile checkpoints, validation scores, selected profiles, locked tests, controls, and root statistics.
+\item[] \textbf{\texttt{results/deviations\_20261013/}}\par
+Frozen-opponent response policies, validation selections, per-root/operator gains, and audits.
+\item[] \textbf{\texttt{results/participation\_review\_20261013/}}\par
+The 72-hour four-cell diagnostic, single-exit/round-trip thresholds, paired contrasts, frozen sources, and audits.
+\item[] \textbf{\texttt{results/cost\_robustness\_review\_20261013/}}\par
+Spread-three cost-order and equal-capacity controls, archived later-fee reanalysis, activity counts, paired contrasts, frozen sources, and audits.
+\item[] \textbf{\texttt{paper/generated/}}\par
+Automatic numerical macros, result tables, and claim-to-source mappings.
+\item[] \textbf{\texttt{data/snapshots/}}\par
+Raw public responses, normalized data, attribution, and checksum manifest.
+\end{description}
+
+Results are immutable inputs to figure regeneration. No plot script recomputes profit from an alternative formula. A source hash manifest binds code and archived results; changed simulation sources require a new output directory. The reproduction package supplies the frozen inputs, source, configurations, seeds, numerical outputs, and pinned environment needed to regenerate the 640 headline runs. Their numerical agreement was verified in a separate container. This demonstrates deterministic numerical regeneration of the same model outputs from the same inputs and source code, not empirical realism. The standalone event-archive checker imports no simulator: it reconstructs activity, HHI, longest intervals, receipts, flow and transition costs, queue-fee balances, and retarget arithmetic from the new retained rows. Older auxiliary batches keep their stated aggregate-only scope.
+\end{document}

@@ -149,7 +149,7 @@ def main():
              simulator_sha256=sha256((ROOT/'powstudy/simulator.py').read_bytes()).hexdigest(),
              event_schema='powstudy simulator event ledger 1.0; transposed columns in NPZ',
              costs='Each minute/operator total: flow plus realized transitions, including warmup; aggregate ledger excludes warmup'))
-        for name in ['powstudy/simulator.py','powstudy/calibration.py','scripts/caaw_trace_extension.py']:
+        for name in ['powstudy/simulator.py','powstudy/calibration.py','scripts/mining_trace_extension.py']:
             dst=args.output/'source_snapshot'/name
             dst.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(ROOT/name,dst)

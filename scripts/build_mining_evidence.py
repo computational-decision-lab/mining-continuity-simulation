@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate descriptive fee-composition macros for the CAAW draft."""
+"""Generate descriptive fee-composition macros for the mining study."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "snapshots" / "coinmetrics_btc_20261013" / "btc_daily.csv"
-OUT = ROOT / "paper" / "generated" / "caaw_empirical.tex"
+OUT = ROOT / "paper" / "generated" / "mining_empirical.tex"
 
 
 def main() -> None:
@@ -34,18 +34,18 @@ def main() -> None:
         stats[label] = {"n": len(values), "mean": statistics.mean(values),
                         "median": statistics.median(values)}
     OUT.write_text(
-        "\\newcommand{\\CAAWEarlyN}{%d}\n"
-        "\\newcommand{\\CAAWEarlyMean}{%.2f}\n"
-        "\\newcommand{\\CAAWEarlyMedian}{%.2f}\n"
-        "\\newcommand{\\CAAWMiddleN}{%d}\n"
-        "\\newcommand{\\CAAWMiddleMean}{%.2f}\n"
-        "\\newcommand{\\CAAWMiddleMedian}{%.2f}\n"
-        "\\newcommand{\\CAAWPostN}{%d}\n"
-        "\\newcommand{\\CAAWPostMean}{%.2f}\n"
-        "\\newcommand{\\CAAWPostMedian}{%.2f}\n"
-        "\\newcommand{\\CAAWRecentN}{%d}\n"
-        "\\newcommand{\\CAAWRecentMean}{%.2f}\n"
-        "\\newcommand{\\CAAWRecentMedian}{%.2f}\n" % (
+        "\\newcommand{\\FeeShareEarlyN}{%d}\n"
+        "\\newcommand{\\FeeShareEarlyMean}{%.2f}\n"
+        "\\newcommand{\\FeeShareEarlyMedian}{%.2f}\n"
+        "\\newcommand{\\FeeShareMiddleN}{%d}\n"
+        "\\newcommand{\\FeeShareMiddleMean}{%.2f}\n"
+        "\\newcommand{\\FeeShareMiddleMedian}{%.2f}\n"
+        "\\newcommand{\\FeeSharePostN}{%d}\n"
+        "\\newcommand{\\FeeSharePostMean}{%.2f}\n"
+        "\\newcommand{\\FeeSharePostMedian}{%.2f}\n"
+        "\\newcommand{\\FeeShareRecentN}{%d}\n"
+        "\\newcommand{\\FeeShareRecentMean}{%.2f}\n"
+        "\\newcommand{\\FeeShareRecentMedian}{%.2f}\n" % (
             stats["Early"]["n"], 100 * stats["Early"]["mean"], 100 * stats["Early"]["median"],
             stats["Middle"]["n"], 100 * stats["Middle"]["mean"], 100 * stats["Middle"]["median"],
             stats["PostHalving"]["n"], 100 * stats["PostHalving"]["mean"], 100 * stats["PostHalving"]["median"],

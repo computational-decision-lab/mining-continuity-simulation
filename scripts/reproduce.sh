@@ -10,12 +10,12 @@ case "$mode" in
     python3 -m unittest discover -s tests -v
     ;;
   headline)
-    python3 scripts/analyze_caaw_precision.py
+    python3 scripts/analyze_mining_precision.py
     python3 scripts/build_mechanism_decomposition.py
     ;;
   paper)
     cd paper
-    latexmk -pdf -interaction=nonstopmode -halt-on-error caaw2027_draft.tex
+    latexmk -pdf -interaction=nonstopmode -halt-on-error mining-continuity-manuscript.tex
     latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
     ;;
   *)

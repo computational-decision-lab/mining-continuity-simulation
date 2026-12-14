@@ -1,4 +1,5 @@
 """Generate extended sorting/continuity tables from verified retained paths."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -11,7 +12,10 @@ from scripts.build_mechanism_decomposition import bootstrap
 
 
 def main():
-    source=ROOT/'results/caaw_trace_extension_20261104'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, default=ROOT/'results/mining_trace_extension_20261104',
+                        help='directory containing retained extension runs and verification')
+    source = parser.parse_args().source
     check=json.loads((source/'verification.json').read_text());assert check['status']=='passed'
     rows=[json.loads(x) for x in (source/'runs.jsonl').read_text().splitlines()]
     groups={}
@@ -62,7 +66,7 @@ def main():
     table=[]
     for r in cells:
         table.append(f"{r['label']} & {r['active_hashrate']:.3f} & {r['positive_share']:.3f} & {r['active_hhi']:.3f} & {r['longest_no_block_days']:.1f} \\\\")
-    (out/'caaw_extension_rows.tex').write_text('\n'.join(table)+'\n\\bottomrule\n')
+    (out/'mining_extension_rows.tex').write_text('\n'.join(table)+'\n\\bottomrule\n')
     macros={}
     for row in cells:
         prefix={('ascending',1.):'Base',('ascending',1.5):'Moderate',('ascending',3.):'Wide',
@@ -75,7 +79,7 @@ def main():
             v=c['metrics'][name]
             macros['Ext'+prefix+suffix+'Contrast']=f"{v['mean']:.3f}"
             macros['Ext'+prefix+suffix+'CI']=f"[{v['ci_low']:.3f},{v['ci_high']:.3f}]"
-    (out/'caaw_extension_numbers.tex').write_text(''.join('\\newcommand{\\'+k+'}{'+v+'}\n' for k,v in macros.items()))
+    (out/'mining_extension_numbers.tex').write_text(''.join('\\newcommand{\\'+k+'}{'+v+'}\n' for k,v in macros.items()))
     print(json.dumps(analysis,indent=2))
 
 

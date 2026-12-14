@@ -2,9 +2,9 @@
 
 | Path | Purpose |
 | --- | --- |
-| `paper/CAAW2027_Paper.pdf` | Anonymous 15-page main paper |
-| `paper/CAAW2027_Online_Resource_1.pdf` | Supplementary material |
-| `paper/caaw2027_draft.tex` | Main paper source |
+| `paper/mining-continuity.pdf` | Anonymous 15-page main paper |
+| `paper/mining-continuity-supplement.pdf` | Supplementary material |
+| `paper/mining-continuity-manuscript.tex` | Main paper source |
 | `paper/supplement.tex` | Supplement source |
 | `paper/references.bib` | Bibliography |
 | `paper/generated/` | Frozen numeric macros and tables used by the paper |

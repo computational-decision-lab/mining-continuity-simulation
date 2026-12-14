@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quantify path-level Monte Carlo precision for the CAAW mechanism factorial."""
+"""Quantify path-level Monte Carlo precision for the mining mechanism factorial."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "headline"
 RUNS = RESULTS / "runs.jsonl"
 OUT_JSON = RESULTS / "precision_analysis.json"
-OUT_TEX = ROOT / "paper" / "generated" / "caaw_precision_table.tex"
+OUT_TEX = ROOT / "paper" / "generated" / "mining_precision_table.tex"
 SEED = 20261102
 BOOTSTRAPS = 20_000
 WORLD_FLAGS = {

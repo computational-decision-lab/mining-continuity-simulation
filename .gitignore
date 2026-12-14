@@ -13,14 +13,8 @@ __pycache__/
 *.out
 *.toc
 *.synctex.gz
-paper/caaw2027_draft.pdf
+paper/mining-continuity-manuscript.pdf
 paper/supplement.pdf
-data/public_calibration/icbc_block_gap_summary.json
-paper/generated/icbc_evidence.tex
-scripts/build_icbc_audit_certificate.py
-scripts/build_icbc_evidence.py
-scripts/build_icbc_extension_text.py
-scripts/replay_icbc_audit.py
 scripts/build_paper_evidence.py
 scripts/build_writing_revision.py
 scripts/complete_authors.py

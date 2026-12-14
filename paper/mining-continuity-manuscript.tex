@@ -1,4 +1,4 @@
-% Anonymous CAAW 2027 workshop draft.  This file is independent of main.tex.
+% Anonymous research manuscript.
 \documentclass[a4paper,runningheads]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -11,8 +11,8 @@
 \input{generated/cost_robustness_numbers}
 \input{generated/mechanism_factorial_numbers}
 \input{generated/participation_numbers}
-\input{generated/caaw_empirical}
-\input{generated/caaw_extension_numbers}
+\input{generated/mining_empirical}
+\input{generated/mining_extension_numbers}
 \input{generated/release_stamp}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\mathbb{P}}
@@ -140,7 +140,7 @@ The public input is a frozen Coin Metrics daily Bitcoin snapshot~\cite{coinmetri
 
 The split is chronological rather than random. The calibration segment selects threshold breakpoints and fee-process settings; validation paths select among those rules; the later test segment is read only after the policy and headline contrast are frozen. Each counterfactual cell reuses the same fee arrivals and hazard draws across cost treatments. Common random numbers couple the treatment paths~\cite{glasserman1992}; they do not guarantee variance reduction for every response or make scenario inputs representative of future demand. Figure~\ref{fig:fee-data} displays the three fee regimes and rescaled marks.
 
-As a descriptive check on the reward environment, Table~\ref{tab:fee-share} reports daily fees as a percentage of fees plus issuance in four calendar windows. The mean share falls from \CAAWEarlyMean\% in 2015--2018 to \CAAWRecentMean\% in 2024--October 2026, while medians are lower in every window. These BTC-denominated accounting ratios reflect realized fees and issuance, not a causal subsidy experiment or a forecast of fee-only revenue. They motivate fee-scale scenarios without identifying miner costs or actions.
+As a descriptive check on the reward environment, Table~\ref{tab:fee-share} reports daily fees as a percentage of fees plus issuance in four calendar windows. The mean share falls from \FeeShareEarlyMean\% in 2015--2018 to \FeeShareRecentMean\% in 2024--October 2026, while medians are lower in every window. These BTC-denominated accounting ratios reflect realized fees and issuance, not a causal subsidy experiment or a forecast of fee-only revenue. They motivate fee-scale scenarios without identifying miner costs or actions.
 
 \begin{table}
 \caption{Daily transaction-fee share across historical windows.}
@@ -150,10 +150,10 @@ As a descriptive check on the reward environment, Table~\ref{tab:fee-share} repo
 \toprule
 Window & {Days} & {Mean (\%)} & {Median (\%)}\\
 \midrule
-2015--2018 & \CAAWEarlyN & \CAAWEarlyMean & \CAAWEarlyMedian\\
-2019--2021 & \CAAWMiddleN & \CAAWMiddleMean & \CAAWMiddleMedian\\
-2022--2023 & \CAAWPostN & \CAAWPostMean & \CAAWPostMedian\\
-2024--Oct. 2026 & \CAAWRecentN & \CAAWRecentMean & \CAAWRecentMedian\\
+2015--2018 & \FeeShareEarlyN & \FeeShareEarlyMean & \FeeShareEarlyMedian\\
+2019--2021 & \FeeShareMiddleN & \FeeShareMiddleMean & \FeeShareMiddleMedian\\
+2022--2023 & \FeeSharePostN & \FeeSharePostMean & \FeeSharePostMedian\\
+2024--Oct. 2026 & \FeeShareRecentN & \FeeShareRecentMean & \FeeShareRecentMedian\\
 \bottomrule
 \end{tabular*}
 \tablenote{Fee share is fees divided by fees plus issuance; each observation is one day.}
@@ -178,7 +178,7 @@ In the 80-path headline factorial at half subsidy, homogeneous costs give $\bar 
 \pubtable
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.1]@{}}\toprule
 Assignment, ratio & {$\bar H$} & {$p_+$} & {HHI} & {Longest gap (d)}\\\midrule
-\tablerows{generated/caaw_extension_rows.tex}
+\tablerows{generated/mining_extension_rows.tex}
 \end{tabular*}
 \tablenote{Half subsidy, queue plus retargeting, 80 paths per row. Longest gap is the mean of pathwise longest no-block intervals within the 140-day evaluation window, including boundary spells. HHI excludes all-idle paths: eligible counts are 76, 78, 80, 80, 76, and 80 in row order. These are scenario durations, not observed Bitcoin outages.}
 \end{table}

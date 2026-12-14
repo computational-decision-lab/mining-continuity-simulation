@@ -1,4 +1,4 @@
-"""Presentation-only grouping for frozen CAAW table rows.
+"""Presentation-only grouping for frozen mining study table rows.
 
 Numeric strings pass through unchanged. These helpers run after aggregation;
 they neither estimate results nor round values.

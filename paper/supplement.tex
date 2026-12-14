@@ -17,10 +17,10 @@
 \title{Online Resource 1\\\large More Active Capacity, More Concentrated Supply:\\Cost Dispersion and Mining Continuity under Declining Block Rewards}
 \IfFileExists{author_supplement_metadata.tex}{\input{author_supplement_metadata}}{\author{}}
 \date{}
-\input{generated/caaw_extension_numbers}
+\input{generated/mining_extension_numbers}
 \begin{document}
 \maketitle
-\noindent Supplement to the anonymous CAAW 2027 paper. This resource provides analytical benchmarks, implementation definitions, and extended results, including baseline diagnostics, learning checks, deviation tests, and 72-hour participation experiments.
+\noindent Supplement to the research manuscript. This resource provides analytical benchmarks, implementation definitions, and extended results, including baseline diagnostics, learning checks, deviation tests, and 72-hour participation experiments.
 
 \section{Analytical operating benchmark}
 This analytical section uses hourly flow units. Relative to the main paper's ten-minute notation, $D=1/e$ and $(f_i,g_i,v_i,u_i)=6(b_i,f_i^{\rm main},\kappa_i,r_i)$, representing equipment holding, readiness carrying, variable cost per unit capacity, and operating overhead respectively. Transition charges are paid once and are not multiplied by six. The implementation section below returns to ten-minute units.
@@ -186,7 +186,7 @@ The experimental unit is the paired demand/hazard path. The focused factorial co
 \caption{Monte Carlo precision in the queue-plus-retargeting world.}
 \pubtable\begin{tabularx}{\linewidth}{@{}Y S[table-format=2.0] S[table-format=-1.3] c S[table-format=2.0]@{}}\toprule
 Outcome & {$n$} & {Estimate} & 95\% CI & {\thead{Projected\\$n$}}\\\midrule
-\tablerows{generated/caaw_precision_table.tex}
+\tablerows{generated/mining_precision_table.tex}
 \end{tabularx}
 \tablenote{CIs use paired-path bootstrap resampling. Projected $n$ targets a 95\% half-width of 10\% of the absolute estimate; it is a precision diagnostic, not additional executed paths. HHI uses common-active pairs only.}
 \end{table}
@@ -199,7 +199,7 @@ The new diagnostic uses the same 80 demand/hazard seeds as the headline and adds
 \pubtable
 \begin{tabularx}{\linewidth}{@{}Y S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.1]@{}}\toprule
 Assignment, ratio & {$\bar H$} & {$p_+$} & {HHI} & {Longest gap (d)}\\\midrule
-\tablerows{generated/caaw_extension_rows.tex}
+\tablerows{generated/mining_extension_rows.tex}
 \end{tabularx}
 \tablenote{Mean longest no-block interval includes the first and last boundary spells inside the evaluation window. HHI eligibility is 76, 78, 80, 80, 76, and 80 paths in row order. No interval is extrapolated beyond follow-up; these are model stress durations.}
 \end{table}

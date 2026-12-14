@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run protocol-direction and block-gap audit checks for the ICBC paper."""
+"""Run protocol-direction and block-gap audit checks."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from powstudy.protocol_validation import (
 from powstudy.block_sample import split_height_gaps
 
 SAMPLE = ROOT / "data" / "public_calibration" / "mempool_blocks_fees_3d.json"
-OUT = ROOT / "results" / "icbc_protocol_validation.json"
+OUT = ROOT / "results" / "protocol_validation.json"
 
 
 def main() -> None:
